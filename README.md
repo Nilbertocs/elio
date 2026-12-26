@@ -223,7 +223,7 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 | --- | --- | --- |
 | Windows | **Open remote desktop** | Remote Desktop turned on under Settings > System > Remote Desktop. Windows Home does not have it. |
 | Linux | **Open remote desktop** | [xrdp](https://github.com/neutrinolabs/xrdp) and a desktop such as GNOME or Xfce. |
-| Mac | **Open Mac screen** | macOS 13 or newer, someone logged in on its screen, and once, your permission there. |
+| Mac | **Open Mac screen** | macOS 13 or newer, and once, your permission there. For its [login window](#a-macs-login-window), a one-time setup. |
 | Any, with a VNC server | **Open VNC desktop…** | A VNC server such as TigerVNC or x11vnc, and its port: 5900 plus the number of the display. |
 
 - **The login** is that of the computer itself, asked for the first time and kept in the vault. **Open remote desktop as…** shows it again, with the port, to sign in as someone else.
@@ -263,6 +263,15 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 **A Mac's screen.** Elio sends a small helper to the Mac over SSH and starts it in the session on the Mac's screen; there is nothing to install by hand. The picture comes as H.264 video, the helper listens on the Mac alone behind a one-time token, and it ends with the connection. The first time, turn on **Elio Desktop Host** on the Mac under System Settings > Privacy & Security, both for Screen & System Audio Recording and for Accessibility. Alt is Command and the Windows key is Option. Text is copied both ways; files copied on your computer are sent when you paste them with Command+V (Alt+V), and files dropped on the pane go to the Mac's desktop. A Mac's screen can be opened from Elio on Windows and Android, so far.
 
 Elio connects over TCP. On a slow or distant line the picture lags, and the line's upload speed at the other end counts for the most.
+
+#### A Mac's login window
+
+When nobody is logged in on a Mac, after a restart for example, **Open Mac screen** can show its login window. The first time, Elio says so and has a button that sets this up. It needs the password of an administrator of the Mac, once. After that you log in there from Elio, and your desktop comes in place of the login window.
+
+- **What is put on the Mac**: a copy of Elio's helper in `/Library/Application Support/Elio/login-window`, and `/Library/LaunchAgents/sh.elio.login-window.plist`, which has macOS start it. It runs only while you look at the login window, can only be reached through SSH, and only accounts that are administrators can ask for it.
+- **Your permission** has to be there already: open the Mac's screen once while you are logged in on it, and allow the helper what macOS asks about.
+- **FileVault**: after a restart, a Mac with FileVault cannot be reached over the network until its disk has been unlocked.
+- **To take it away**, run this on the Mac: `sudo rm -rf /Library/LaunchAgents/sh.elio.login-window.plist "/Library/Application Support/Elio/login-window"`
 
 #### A Linux computer's own screen
 

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Open Mac screen** works on a Mac where nobody is logged in: it shows the login window, and the desktop once you have logged in. Elio offers to set this up the first time, which needs the password of an administrator of the Mac. It used to say that somebody has to be logged in on the Mac's screen.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added
