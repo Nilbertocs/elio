@@ -933,6 +933,17 @@ public sealed partial class HostListView : UserControl
         return $"{resolved.User}@{host.Address}" + (resolved.Port == ConnectionResolver.DefaultSshPort ? string.Empty : $":{resolved.Port}");
     }
 
+    // Only the ways to its screen that can work on the system the server runs. One that has not said yet has them all.
+    private static void ShowScreensOf(HostEntry host, List<MenuItem> remoteDesktop, MenuItem vnc, MenuItem macScreen)
+    {
+        ServerSystem system = ServerSystems.Shared.Of(host);
+        foreach (MenuItem item in remoteDesktop) item.IsVisible = system != ServerSystem.Mac;
+        macScreen.IsVisible = system is ServerSystem.Mac or ServerSystem.Unknown;
+
+        // A Mac can have a VNC server too, but its screen is there without one. Whoever has used it keeps it.
+        vnc.IsVisible = system != ServerSystem.Mac || !WorkspaceView.MacScreenAvailable || AppServices.Vault.Get(DesktopLogin.VncSecretId(host.Id)) is not null;
+    }
+
     private Control Row(HostEntry host, int depth)
     {
         string details = Describe(host);
@@ -946,11 +957,15 @@ public sealed partial class HostListView : UserControl
         menu.Add(Item(L.T("Open selected side by side"), () => OpenManyRequested?.Invoke(ActedOn(host))));
         if (ssh) menu.Add(Item(L.T("Run a command on selected"), () => RunManyRequested?.Invoke(ActedOn(host), null)));
         if (ssh) menu.Add(Item(L.T("Docker containers…"), () => DockerRequested?.Invoke(host)));
-        if (ssh && RdpSupport.Connector is not null) menu.Add(Item(L.T("Open remote desktop"), () => DesktopRequested?.Invoke(host)));
-        if (ssh && RdpSupport.Connector is not null) menu.Add(Item(L.T("Open remote desktop as…"), () => DesktopAsRequested?.Invoke(host)));
-        if (ssh && OperatingSystem.IsWindows()) menu.Add(Item(L.T("Open with Windows Remote Desktop"), () => WindowsRemoteRequested?.Invoke(host)));
-        if (ssh) menu.Add(Item(L.T("Open VNC desktop…"), () => VncRequested?.Invoke(host)));
-        if (ssh && WorkspaceView.MacScreenAvailable) menu.Add(Item(L.T("Open Mac screen"), () => ScreenRequested?.Invoke(host)));
+        var remoteDesktop = new List<MenuItem>();
+        if (ssh && RdpSupport.Connector is not null) remoteDesktop.Add(Item(L.T("Open remote desktop"), () => DesktopRequested?.Invoke(host)));
+        if (ssh && RdpSupport.Connector is not null) remoteDesktop.Add(Item(L.T("Open remote desktop as…"), () => DesktopAsRequested?.Invoke(host)));
+        if (ssh && OperatingSystem.IsWindows()) remoteDesktop.Add(Item(L.T("Open with Windows Remote Desktop"), () => WindowsRemoteRequested?.Invoke(host)));
+        MenuItem vnc = Item(L.T("Open VNC desktop…"), () => VncRequested?.Invoke(host));
+        MenuItem macScreen = Item(L.T("Open Mac screen"), () => ScreenRequested?.Invoke(host));
+        menu.AddRange(remoteDesktop);
+        if (ssh) menu.Add(vnc);
+        if (ssh && WorkspaceView.MacScreenAvailable) menu.Add(macScreen);
         menu.Add(Item(L.T("Edit"), () => _ = EditAsync(host)));
         var move = new MenuItem { Header = L.T("Move to group") };
         menu.Add(move);
@@ -1019,6 +1034,7 @@ public sealed partial class HostListView : UserControl
 
         // Made as the menu opens: every row has a menu, and a long list of groups in each would be made for nothing.
         row.ContextMenu.Opening += (_, _) => move.ItemsSource = GroupsToMoveTo(ActedOn(host));
+        if (ssh) row.ContextMenu.Opening += (_, _) => ShowScreensOf(host, remoteDesktop, vnc, macScreen);
 
         // What was written down about the server is what someone hovering over it wants to be reminded of.
         if (host.Notes is { Length: > 0 } notes) ToolTip.SetTip(row, notes);

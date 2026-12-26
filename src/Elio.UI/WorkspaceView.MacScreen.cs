@@ -73,6 +73,7 @@ public partial class WorkspaceView
                 return;
             }
 
+            ServerSystems.Shared.Learn(host, ServerSystem.Mac, AppServices.Library.Hosts);
             var session = new MacScreenSession(link, decoders) { Paused = _appInBackground };
             pane.Session = session;
             pane.View.Attach(session);

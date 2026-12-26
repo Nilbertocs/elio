@@ -226,6 +226,7 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 | Mac | **Open Mac screen** | macOS 13 or newer, someone logged in on its screen, and once, your permission there. |
 | Any, with a VNC server | **Open VNC desktop…** | A VNC server such as TigerVNC or x11vnc, and its port: 5900 plus the number of the display. |
 
+- **Only what fits.** Once you have connected to a server, Elio knows which system it runs, and its right-click menu leaves out the ways that cannot work there: a Mac has **Open Mac screen** and no Remote Desktop. Before that, all of them are shown.
 - **The login** is that of the computer itself, asked for the first time and kept in the vault. **Open remote desktop as…** shows it again, with the port, to sign in as someone else.
 - **Clipboard and sound** go along: text copied on one computer is pasted on the other. Either can be turned off.
 - **Windows' own client.** On Windows, **Open with Windows Remote Desktop** builds the same way through SSH and hands the picture to Windows' Remote Desktop, in a window of its own. Elio's own view does not take video yet, so use this where much moves on the screen. Closing the pane in Elio ends the connection.
