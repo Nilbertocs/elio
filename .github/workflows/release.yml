@@ -17,7 +17,8 @@
 # the release of localtonet/elio stops.
 #
 # The Android package is signed with the release key when these repository secrets exist, and with a
-# throwaway debug key otherwise (such a package installs, but cannot be updated by a later build):
+# throwaway debug key otherwise (such a package installs, but cannot be updated by a later build). The bundle for
+# Google Play is made only with the release key:
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #
 # The iOS app is built, signed and uploaded to TestFlight only when all of these repository secrets exist. Without
@@ -598,7 +599,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The right to write is for the draft at the end. What builds the bundle does not get it.
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v6
         with:
