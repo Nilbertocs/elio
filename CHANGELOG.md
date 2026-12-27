@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Ctrl+C, Ctrl+Z and Ctrl+\ did nothing to a program in a local shell on a Mac, and what ran there went on after its tab was closed.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added
