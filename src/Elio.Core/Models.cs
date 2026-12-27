@@ -984,6 +984,8 @@ public sealed class SessionLayout : IVersionedFile
     public bool ServersHidden { get; set; }
 
     public List<TabLayout> Tabs { get; set; } = [];
+
+    /// <summary>The place among them of the tab that was in front, counting from zero.</summary>
     public int ActiveTab { get; set; }
 
     /// <summary>The window that was worked in last. Null on a phone, and in files from before this was kept.</summary>
