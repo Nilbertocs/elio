@@ -2808,6 +2808,13 @@ public sealed partial class WorkspaceView : UserControl
         pane.Ssh = transport;
         pane.ServerWatch = new ServerWatch(transport.ReadStatusAsync);
 
+        // Which system it runs, so that its menu offers only what can work there.
+        _ = Task.Run(async () =>
+        {
+            ServerSystem system = await transport.ReadSystemAsync(CancellationToken.None);
+            Dispatcher.UIThread.Post(() => ServerSystems.Shared.Learn(host, system, AppServices.Library.Hosts));
+        });
+
         // What the server has on its path, so that the commands typed can be told from what is not there.
         if (AppServices.Settings.HighlightCommands)
         {

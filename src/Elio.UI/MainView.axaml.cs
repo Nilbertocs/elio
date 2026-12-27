@@ -432,7 +432,7 @@ public partial class MainView : UserControl
     public async Task ShowSettingsAsync()
     {
         bool connect = false, password = false;
-        if (await Dialogs.EditSettingsAsync(AppServices.Settings, () => connect = true, () => password = true)) AppServices.SaveSettings();
+        if (await Dialogs.EditSettingsAsync(AppServices.Settings, () => connect = true, () => password = true, HostList.OwnShells)) AppServices.SaveSettings();
         if (connect) await Dialogs.ShowConnectAiToolAsync();
         if (password) await SetVaultPasswordAsync();
     }
@@ -440,7 +440,7 @@ public partial class MainView : UserControl
     /// <summary>Opens this computer's usual shell in a new tab.</summary>
     public void OpenLocalShell()
     {
-        if (AppServices.LocalShells.Count > 0) _ = Workspace.OpenAsync(AppServices.LocalShells[0]);
+        if (HostList.DefaultShell is HostEntry shell) _ = Workspace.OpenAsync(shell);
     }
 
     private IEnumerable<PaletteItem> HostItems() =>

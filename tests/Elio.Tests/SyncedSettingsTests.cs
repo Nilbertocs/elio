@@ -53,6 +53,7 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.McpHttpAllInterfaces),
         nameof(AppSettings.McpRelayEnabled),
         nameof(AppSettings.McpRelayServer),
+        nameof(AppSettings.DefaultShell),
         nameof(AppSettings.KeepShellsRunning),
         nameof(AppSettings.SeedSuggestionsFromShellHistory),
         nameof(AppSettings.ProgramsMayCopy),

@@ -696,6 +696,12 @@ public sealed class AppSettings : IVersionedFile
     /// <summary>Whether tabs working in the same git repository are kept next to each other.</summary>
     public bool GroupTabsByRepository { get; set; }
 
+    /// <summary>
+    /// The local shell that opens when the user does not say which: one found on this computer or one of their own. Null
+    /// is the first one found, which also opens where the chosen one is not there.
+    /// </summary>
+    public Guid? DefaultShell { get; set; }
+
     /// <summary>Whether local shells keep running after the window closes, to be picked up by the next one.</summary>
     public bool KeepShellsRunning { get; set; }
 
@@ -1021,6 +1027,7 @@ public sealed class WorkspaceFile : IVersionedFile
 [JsonSerializable(typeof(IdentitySecret))]
 [JsonSerializable(typeof(LocaltonetCache))]
 [JsonSerializable(typeof(FrequentFoldersFile))]
+[JsonSerializable(typeof(ServerSystemsFile))]
 [JsonSerializable(typeof(HostAuthoritiesFile))]
 internal sealed partial class CoreJsonContext : JsonSerializerContext;
 

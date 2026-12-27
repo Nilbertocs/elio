@@ -194,7 +194,7 @@ On macOS the shortcuts in this document use `Cmd` in place of `Ctrl`, with the f
 
 **tmux, natively.** Run `tmux -CC` (or `tmux -CC attach`) on a server and its windows become Elio tabs and its panes Elio panes, with Elio's own scrolling, selection and splits. Detach, and they are waiting when you attach again from anywhere. This works over SSH and Telnet and in local shells on macOS and Linux; a local shell on Windows goes through the Windows console, which tmux cannot talk through.
 
-**Local shells.** Found automatically and opened from the terminal button above the server list; the arrow beside it lists them all. While there is no server or device yet, they are also listed under **This computer** in the sidebar. They are PowerShell, Command Prompt, WSL distributions, Git Bash, Cygwin, MSYS2 and Cmder on Windows; your login shell and the ones in `/etc/shells` elsewhere.
+**Local shells.** Found automatically and opened from the terminal button above the server list; the arrow beside it lists them all. **Default local shell** in Settings says which one the button opens, a shell of your own among them. While there is no server or device yet, they are also listed under **This computer** in the sidebar. They are PowerShell, Command Prompt, WSL distributions, Git Bash, Cygwin, MSYS2 and Cmder on Windows; your login shell and the ones in `/etc/shells` elsewhere.
 
 **Shells of your own.** For any other shell, such as TCC or MinGW's Bash, or one of the above with options of its own, choose **Add a shell of your own** under that arrow or in the palette. Give it a name, the command with its arguments, and if you like a starting folder and environment variables. It is in the arrow's menu from then on, and **Edit** and **Delete** in that menu change it or take it away. Tick **Show it in the server list too** to have it among your servers as well, where it can be put into a group and copied like the rest.
 
@@ -227,6 +227,7 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 | Mac | **Open Mac screen** | macOS 13 or newer, someone logged in on its screen, and once, your permission there. |
 | Any, with a VNC server | **Open VNC desktop…** | A VNC server such as TigerVNC or x11vnc, and its port: 5900 plus the number of the display. |
 
+- **Only what fits.** Once you have connected to a server, Elio knows which system it runs, and its right-click menu has the usual way to the screen of that system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. Other ways are under **More**, VNC among them. Once you have saved a VNC password for a server, VNC is in the menu itself.
 - **The login** is that of the computer itself, asked for the first time and kept in the vault. **Open remote desktop as…** shows it again, with the port, to sign in as someone else.
 - **Clipboard and sound** go along: text copied on one computer is pasted on the other. Either can be turned off.
 - **Windows' own client.** On Windows, **Open with Windows Remote Desktop** builds the same way through SSH and hands the picture to Windows' Remote Desktop, in a window of its own. Elio's own view does not take video yet, so use this where much moves on the screen. Closing the pane in Elio ends the connection.
@@ -265,6 +266,15 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 
 Elio connects over TCP. On a slow or distant line the picture lags, and the line's upload speed at the other end counts for the most.
 
+#### A Mac's login window
+
+When nobody is logged in on a Mac, after a restart for example, **Open Mac screen** can show its login window. The first time, Elio says so and has a button that sets this up. It needs the password of an administrator of the Mac, once. After that you log in there from Elio, and your desktop comes in place of the login window.
+
+- **What is put on the Mac**: a copy of Elio's helper in `/Library/Application Support/Elio/login-window`, and `/Library/LaunchAgents/sh.elio.login-window.plist`, which has macOS start it. It runs only while you look at the login window, can only be reached through SSH, and only accounts that are administrators can ask for it.
+- **Your permission** has to be there already: open the Mac's screen once while you are logged in on it, and allow the helper what macOS asks about.
+- **FileVault**: after a restart, a Mac with FileVault cannot be reached over the network until its disk has been unlocked.
+- **To take it away**, run this on the Mac: `sudo rm -rf /Library/LaunchAgents/sh.elio.login-window.plist "/Library/Application Support/Elio/login-window"`
+
 #### A Linux computer's own screen
 
 To go on with the programs you left open at a Linux computer, use x11vnc: it shows the desktop that is on the screen there. It works with X11 and not with Wayland; `echo $XDG_SESSION_TYPE` in a terminal on that desktop says which one it is. These are the steps for Debian, Ubuntu and Linux Mint.
@@ -295,7 +305,7 @@ To go on with the programs you left open at a Linux computer, use x11vnc: it sho
 
    and run `sudo systemctl enable --now x11vnc`. With `-localhost` nothing on the network can reach it, only what comes in through SSH. `-shared` lets a second device open the desktop while the first still shows it.
 
-3. In Elio, right-click the server, choose **Open VNC desktop…** and enter that password and port 5900.
+3. In Elio, right-click the server, choose **More**, **Open VNC desktop…** and enter that password and port 5900.
 
 If it does not connect, run `ps -C Xorg -o args` there. It shows the number of the display, such as `:0`, and after `-auth` the file to write in place of `guess`. The screen at the computer shows what you do and is not locked when you leave, so lock it yourself.
 
@@ -693,7 +703,7 @@ On Windows this needs the Visual Studio C++ build tools.
 
 ### Releases
 
-Pushing a tag such as `v1.2.3` runs `.github/workflows/release.yml`, which rebuilds libghostty-vt from source, builds Elio for Windows (x64 and ARM64), Linux (x64 and arm64, each as a tar.gz, a .deb and an AppImage), macOS (Apple silicon and Intel, as `Elio.app`) and Android, and publishes them on the releases page with a `SHA256SUMS` file. The Windows builds carry the helper for a Mac's screen, built first on a Mac and signed with the `MACOS_*` certificate. A tag with a hyphen, such as `v1.2.3-beta.1`, becomes a pre-release. The Android package is signed with the key in the repository's `ANDROID_KEYSTORE_*` secrets, which the workflow file describes. When the `IOS_*` and `APP_STORE_CONNECT_*` secrets that the workflow file lists are set, the iPhone and iPad app is also signed and sent to TestFlight; without them that step is skipped.
+Pushing a tag such as `v1.2.3` runs `.github/workflows/release.yml`, which rebuilds libghostty-vt from source, builds Elio for Windows (x64 and ARM64), Linux (x64 and arm64, each as a tar.gz, a .deb and an AppImage), macOS (Apple silicon and Intel, as `Elio.app`) and Android, and publishes them on the releases page with a `SHA256SUMS` file. The Windows builds carry the helper for a Mac's screen, built first on a Mac and signed with the `MACOS_*` certificate. A tag with a hyphen, such as `v1.2.3-beta.1`, becomes a pre-release. The Android package is signed with the key in the repository's `ANDROID_KEYSTORE_*` secrets, which the workflow file describes. With the same key the workflow makes the bundle for Google Play, which is uploaded there by hand. It is not on the releases page but in a draft release, which only people who can write to the repository see. When the `IOS_*` and `APP_STORE_CONNECT_*` secrets that the workflow file lists are set, the iPhone and iPad app is also signed and sent to TestFlight; without them that step is skipped.
 
 **Updates from inside the app.** A release that copies of Elio can install themselves from also carries `update.json` and `update.json.sig`. The workflow writes them with `build/update-manifest.sh` and signs them with the private key in the repository secret `UPDATE_SIGNING_KEY`; the matching public key is in `src/Elio.Core/update-keys.txt`, built into every copy. Make the key pair once with `sh build/update-key.sh <where to write the private key>`, put the private key in the secret, keep a copy somewhere safe, and commit the public key. Without the secret a release is still published, and copies of Elio only announce it. Only the Windows zips, the macOS zips and the Linux tar.gz files are installed from, each copy from the one built for its own system and processor, so a copy on Windows on ARM takes the ARM64 zip and never the x64 one. A .deb, which belongs to the package manager, an AppImage and the Android package are not installed from: copies installed that way only announce a release. A pre-release is announced to nobody and installed by nobody.
 
