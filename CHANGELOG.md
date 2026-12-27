@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sending a file with Xmodem or Ymodem over a slow line could end with "The other side cancelled the transfer." when a block was lost after another had been sent twice.
 - When a VNC server stopped taking what was typed, the desktop could close as if the server had ended it. It says that the server stopped answering now.
 - What a server prints the moment you connect could be missing from a saved output or a recording, and **Tell me when the output shows** could miss it.
+- Closing a terminal on Windows could end a script in PowerShell or `cmd` without asking. It happened while the script waited for a slow file or network folder, or for the terminal to take its output.
 
 ## [0.5.2] - 2026-12-27
 
