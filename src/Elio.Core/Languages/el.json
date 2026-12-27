@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Αντιγράφηκε. Αποθηκεύτηκε ως {0}",
   "Copy": "Αντιγραφή",
   "Copy on select": "Αντιγραφή κατά την επιλογή",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "Το F5 αντιγράφει αρχεία στην άλλη πλευρά, όπως στο Norton Commander (το Ctrl+R ανανεώνει)",
   "Copy path": "Αντιγραφή διαδρομής",
   "Copy the last command's output": "Αντιγραφή της εξόδου της τελευταίας εντολής",
   "Copy to {0}": "Αντιγραφή στο {0}",

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- More keys in the list of files: `F3` previews, `F8` deletes and `Ctrl+R` refreshes. With **F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)** in Settings, `F5` copies what is selected.
+
+### Changed
+
+- When files are to be deleted, Enter answers the question. The mouse was needed before.
+
 ## [0.5.2] - 2026-12-27
 
 ### Added

@@ -106,6 +106,7 @@ public sealed class SyncedSettingsTests
         HighlightUnknownCommands = true,
         EditorWrap = true,
         HideHiddenFiles = true,
+        CopyFilesWithF5 = true,
         Highlights = [new HighlightRule { Color = 0xff5555, Pattern = "error|failed" }, new HighlightRule { Color = 0x8050fa7b, Pattern = @"\bok\b  twice spaced" }],
     };
 

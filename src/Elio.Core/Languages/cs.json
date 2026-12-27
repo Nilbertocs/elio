@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Zkopírováno. Uloženo jako {0}",
   "Copy": "Kopírovat",
   "Copy on select": "Kopírovat při výběru",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 kopíruje soubory na druhou stranu, jako v Norton Commanderu (Ctrl+R obnovuje)",
   "Copy path": "Kopírovat cestu",
   "Copy the last command's output": "Kopírovat výstup posledního příkazu",
   "Copy to {0}": "Kopírovat do {0}",

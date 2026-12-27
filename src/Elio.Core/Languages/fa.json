@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "کپی شد. با نام {0} ذخیره شد",
   "Copy": "کپی",
   "Copy on select": "کپی هنگام انتخاب",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 فایل‌ها را به سمت دیگر کپی می‌کند، مانند Norton Commander ‏(Ctrl+R تازه‌سازی می‌کند)",
   "Copy path": "کپی مسیر",
   "Copy the last command's output": "کپی خروجی آخرین دستور",
   "Copy to {0}": "کپی به {0}",

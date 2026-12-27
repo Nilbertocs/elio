@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Gekopieerd. Opgeslagen als {0}",
   "Copy": "Kopiëren",
   "Copy on select": "Kopiëren bij selecteren",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 kopieert bestanden naar de andere kant, zoals in Norton Commander (Ctrl+R vernieuwt)",
   "Copy path": "Pad kopiëren",
   "Copy the last command's output": "Uitvoer van de laatste opdracht kopiëren",
   "Copy to {0}": "Kopiëren naar {0}",

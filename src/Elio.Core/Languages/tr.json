@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Kopyalandı. {0} adıyla kaydedildi",
   "Copy": "Kopyala",
   "Copy on select": "Seçince kopyala",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 dosyaları diğer tarafa kopyalasın, Norton Commander'daki gibi (Ctrl+R yeniler)",
   "Copy path": "Yolu kopyala",
   "Copy the last command's output": "Son komutun çıktısını kopyala",
   "Copy to {0}": "{0} sunucusuna kopyala",

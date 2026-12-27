@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "コピーしました。{0} として保存しました",
   "Copy": "コピー",
   "Copy on select": "選択時にコピー",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 でファイルを反対側にコピーする (Norton Commander と同様。Ctrl+R で更新)",
   "Copy path": "パスをコピー",
   "Copy the last command's output": "最後のコマンドの出力をコピー",
   "Copy to {0}": "{0} にコピー",

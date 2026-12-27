@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Copiata. Salvata come {0}",
   "Copy": "Copia",
   "Copy on select": "Copia alla selezione",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 copia i file sull'altro lato, come in Norton Commander (Ctrl+R aggiorna)",
   "Copy path": "Copia percorso",
   "Copy the last command's output": "Copia l'output dell'ultimo comando",
   "Copy to {0}": "Copia su {0}",

@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "已复制。已保存为 {0}",
   "Copy": "复制",
   "Copy on select": "选中即复制",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 将文件复制到另一侧，与 Norton Commander 相同（Ctrl+R 刷新）",
   "Copy path": "复制路径",
   "Copy the last command's output": "复制最近一条命令的输出",
   "Copy to {0}": "复制到 {0}",

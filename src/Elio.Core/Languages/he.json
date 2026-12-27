@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "הועתק. נשמר בשם {0}",
   "Copy": "העתקה",
   "Copy on select": "העתקה בעת בחירה",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 מעתיק קבצים לצד השני, כמו ב-Norton Commander ‏(Ctrl+R מרענן)",
   "Copy path": "העתקת נתיב",
   "Copy the last command's output": "העתקת הפלט של הפקודה האחרונה",
   "Copy to {0}": "העתקה אל {0}",

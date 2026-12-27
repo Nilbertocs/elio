@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Kopierat. Sparat som {0}",
   "Copy": "Kopiera",
   "Copy on select": "Kopiera vid markering",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 kopierar filer till andra sidan, som i Norton Commander (Ctrl+R uppdaterar)",
   "Copy path": "Kopiera sökväg",
   "Copy the last command's output": "Kopiera det senaste kommandots utdata",
   "Copy to {0}": "Kopiera till {0}",

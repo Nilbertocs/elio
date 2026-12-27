@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Disalin. Disimpan sebagai {0}",
   "Copy": "Salin",
   "Copy on select": "Salin saat memilih",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 menyalin berkas ke sisi lain, seperti di Norton Commander (Ctrl+R menyegarkan)",
   "Copy path": "Salin path",
   "Copy the last command's output": "Salin keluaran perintah terakhir",
   "Copy to {0}": "Salin ke {0}",

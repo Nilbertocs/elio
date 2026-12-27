@@ -1062,8 +1062,15 @@ public sealed class FilePanel : UserControl
             case Key.Back:
                 GoUp();
                 break;
+            case Key.F5 when AppServices.Settings.CopyFilesWithF5:
+                RequestTransfer(Chosen());
+                break;
             case Key.F5:
+            case Key.R when e.KeyModifiers == PrimaryModifier:
                 _ = RefreshAsync();
+                break;
+            case Key.F3:
+                RequestPreview();
                 break;
             case Key.F2:
                 _ = RenameSelectedAsync();
@@ -1075,6 +1082,7 @@ public sealed class FilePanel : UserControl
                 _ = NewFolderAsync();
                 break;
             case Key.Delete:
+            case Key.F8:
                 _ = DeleteSelectedAsync();
                 break;
             default:
@@ -1680,7 +1688,7 @@ public sealed class FilePanel : UserControl
 
         string what = rows.Count == 1 ? $"\"{rows[0].Name}\"" : L.T("{0} items", rows.Count);
         string extra = rows.Any(r => r.IsDirectory && !r.IsLink) ? " " + L.T("Folders are deleted with their contents.") : string.Empty;
-        if (!await _dialogs.ConfirmAsync(L.T("Delete"), L.T("{0} will be permanently deleted.{1} This cannot be undone.", what, extra), L.T("Delete"), danger: true)) return;
+        if (!await _dialogs.ConfirmAsync(L.T("Delete"), L.T("{0} will be permanently deleted.{1} This cannot be undone.", what, extra), L.T("Delete"), danger: true, enterAgrees: true)) return;
 
         await RunAsync(async () =>
         {

@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Скопійовано. Збережено як {0}",
   "Copy": "Копіювати",
   "Copy on select": "Копіювати під час виділення",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 копіює файли на інший бік, як у Norton Commander (Ctrl+R оновлює)",
   "Copy path": "Копіювати шлях",
   "Copy the last command's output": "Копіювати вивід останньої команди",
   "Copy to {0}": "Копіювати на {0}",

@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Đã sao chép. Đã lưu thành {0}",
   "Copy": "Sao chép",
   "Copy on select": "Sao chép khi chọn",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 sao chép tệp sang phía bên kia, như trong Norton Commander (Ctrl+R làm mới)",
   "Copy path": "Sao chép đường dẫn",
   "Copy the last command's output": "Sao chép đầu ra của lệnh gần nhất",
   "Copy to {0}": "Sao chép sang {0}",

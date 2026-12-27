@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "복사했습니다. {0}(으)로 저장됨",
   "Copy": "복사",
   "Copy on select": "선택 시 복사",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5로 파일을 반대쪽에 복사, Norton Commander처럼 (Ctrl+R로 새로 고침)",
   "Copy path": "경로 복사",
   "Copy the last command's output": "마지막 명령의 출력 복사",
   "Copy to {0}": "{0}(으)로 복사",

@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "Imenakiliwa. Imehifadhiwa kama {0}",
   "Copy": "Nakili",
   "Copy on select": "Nakili wakati wa kuchagua",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 inanakili faili upande mwingine, kama katika Norton Commander (Ctrl+R inaonyesha upya)",
   "Copy path": "Nakili njia",
   "Copy the last command's output": "Nakili towe la amri ya mwisho",
   "Copy to {0}": "Nakili kwenda {0}",

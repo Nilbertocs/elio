@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "تم النسخ. حُفظت باسم {0}",
   "Copy": "نسخ",
   "Copy on select": "النسخ عند التحديد",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 ينسخ الملفات إلى الجانب الآخر، كما في Norton Commander ‏(Ctrl+R يحدّث)",
   "Copy path": "نسخ المسار",
   "Copy the last command's output": "نسخ مخرجات آخر أمر",
   "Copy to {0}": "نسخ إلى {0}",

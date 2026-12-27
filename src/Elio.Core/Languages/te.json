@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "కాపీ చేయబడింది. {0} గా సేవ్ చేయబడింది",
   "Copy": "కాపీ చేయి",
   "Copy on select": "ఎంచుకున్నప్పుడు కాపీ చేయి",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 ఫైళ్లను మరో వైపుకు కాపీ చేస్తుంది, Norton Commander లాగా (Ctrl+R రిఫ్రెష్ చేస్తుంది)",
   "Copy path": "పాత్‌ను కాపీ చేయి",
   "Copy the last command's output": "చివరి కమాండ్ అవుట్‌పుట్‌ను కాపీ చేయి",
   "Copy to {0}": "{0}కు కాపీ చేయి",

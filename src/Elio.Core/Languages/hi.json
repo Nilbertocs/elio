@@ -293,6 +293,7 @@
   "Copied. Saved as {0}": "कॉपी हो गया। {0} नाम से सहेजा गया",
   "Copy": "कॉपी करें",
   "Copy on select": "चुनते ही कॉपी करें",
+  "F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)": "F5 फ़ाइलों को दूसरी ओर कॉपी करता है, जैसे Norton Commander में (Ctrl+R रीफ़्रेश करता है)",
   "Copy path": "पाथ कॉपी करें",
   "Copy the last command's output": "आख़िरी कमांड का आउटपुट कॉपी करें",
   "Copy to {0}": "{0} पर कॉपी करें",
