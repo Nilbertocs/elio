@@ -208,6 +208,18 @@ public sealed class XClipboardTests
     });
 
     [Fact]
+    public Task WhatIsCopiedRightAfterItWasOpenedIsNotMissed() => RunAsync(async (desktop, clipboard) =>
+    {
+        int copied = 0;
+        clipboard.Copied += () => Interlocked.Increment(ref copied);
+        desktop.Copy(XCopy.Of(("UTF8_STRING", "at once")));
+
+        // Word of it comes before the answer to what is asked after it.
+        await clipboard.ScreenSizeAsync();
+        Assert.Equal(1, Volatile.Read(ref copied));
+    }, new XStandIn { IsSlowToListen = true });
+
+    [Fact]
     public Task WhatIsLongComesInPieces() => RunAsync(async (desktop, clipboard) =>
     {
         string text = string.Concat(Enumerable.Range(0, 50_000).Select(i => $"{i} ğ\n"));
