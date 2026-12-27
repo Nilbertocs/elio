@@ -396,6 +396,7 @@
   "Link": "లింక్",
   "Local": "లోకల్",
   "Local shell": "లోకల్ షెల్",
+  "Default local shell": "డిఫాల్ట్ లోకల్ షెల్",
   "Localtonet device": "Localtonet పరికరం",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet పరికరాలను ఇంకా జంప్ హోస్ట్‌లుగా ఉపయోగించలేరు.",
   "Localtonet returned an empty response.": "Localtonet ఖాళీ ప్రతిస్పందనను ఇచ్చింది.",

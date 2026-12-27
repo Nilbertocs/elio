@@ -1046,7 +1046,7 @@ public sealed partial class DialogHost : Panel
     /// <param name="settings">The settings to change.</param>
     /// <param name="connectAiTool">Told when the user wants to go on to connecting an AI tool, which saves as well.</param>
     /// <param name="vaultPassword">Told when the user wants to go on to the vault's password, which saves as well.</param>
-    public Task<bool> EditSettingsAsync(AppSettings settings, Action? connectAiTool = null, Action? vaultPassword = null) => Enqueue(false, result =>
+    public Task<bool> EditSettingsAsync(AppSettings settings, Action? connectAiTool = null, Action? vaultPassword = null, IReadOnlyList<HostEntry>? ownShells = null) => Enqueue(false, result =>
     {
         var themes = TerminalTheme.All.Select(t => t.Name).ToList();
 
@@ -1118,6 +1118,13 @@ public sealed partial class DialogHost : Panel
         CheckBox groupTabs = Check(L.T("Keep tabs of the same repository together"), settings.GroupTabsByRepository, "group-tabs");
         TextBox shareServer = Input(settings.ShareServer, tag: "share-server");
         shareServer.PlaceholderText = AppServices.Sync.RelayServer.ToString();
+        // The first one found stands for no choice at all. One chosen on another computer and missing on this one is
+        // shown as that too, and stays chosen unless another is picked here.
+        List<HostEntry> shells = [.. AppServices.LocalShells, .. ownShells ?? []];
+        int shownShell = Math.Max(0, shells.FindIndex(shell => shell.Id == settings.DefaultShell));
+        var defaultShell = new ComboBox { ItemsSource = shells.Select(shell => shell.Name).ToList(), SelectedIndex = shownShell, HorizontalAlignment = HorizontalAlignment.Stretch, Tag = "default-shell" };
+        Control defaultShellField = Field(L.T("Default local shell"), defaultShell);
+        defaultShellField.IsVisible = AppServices.LocalShells.Count > 0;
         CheckBox keepShells = Check(L.T("Keep local shells running when Elio closes, and pick them up again"), settings.KeepShellsRunning, "keep-shells");
         CheckBox suggestions = Check(L.T("Suggest commands typed before while typing (Right arrow accepts, Alt with Up or Down chooses)"), settings.SuggestCommands, "suggestions");
         CheckBox seedSuggestions = Check(L.T("Start suggestions from the shell's own history file"), settings.SeedSuggestionsFromShellHistory, "seed-suggestions");
@@ -1195,6 +1202,7 @@ public sealed partial class DialogHost : Panel
             settings.McpHttpAllInterfaces = mcpNetwork.IsChecked == true;
             settings.GroupTabsByRepository = groupTabs.IsChecked == true;
             settings.ShareServer = string.IsNullOrWhiteSpace(shareServer.Text) ? null : shareServer.Text.Trim();
+            if (defaultShell.SelectedIndex >= 0 && defaultShell.SelectedIndex != shownShell) settings.DefaultShell = defaultShell.SelectedIndex == 0 ? null : shells[defaultShell.SelectedIndex].Id;
             settings.KeepShellsRunning = keepShells.IsChecked == true;
             settings.SuggestCommands = suggestions.IsChecked == true;
             settings.SeedSuggestionsFromShellHistory = seedSuggestions.IsChecked == true;
@@ -1231,7 +1239,7 @@ public sealed partial class DialogHost : Panel
         });
         data.IsVisible = !AppServices.MobileLayout;
 
-        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Elio {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, mcp, mcpFiles, connectAi, mcpRelay, mcpRelayDetails, mcpHttp, mcpHttpDetails, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
+        return Frame(L.T("Settings"), new ScrollViewer { MaxHeight = 520, Margin = ScrollOutset, Content = new StackPanel { Margin = ScrollInset, Spacing = 12, Children = { new TextBlock { Text = L.T("Elio {0}", UpdateCheck.RunningText), FontSize = 12, Foreground = ElioColors.TextMuted, Tag = "version" }, Field(L.T("Language (applies after a restart)"), language), Field(L.T("Theme"), theme), followSystem, Field(L.T("Theme while the system is light"), lightTheme), Field(L.T("Font"), font), Field(L.T("Font size"), size), light, ligatures, look.View, Field(L.T("Lines of output a terminal keeps to scroll back through (for terminals opened from now on)"), scrollback), restore, confirmClose, keepConnections, systemNotifications, updates, copy, paste, programsCopy, groupTabs, defaultShellField, keepShells, suggestions, seedSuggestions, highlightCommands, highlightUnknown, data, hello, lockApp, earlierStates, openLinks, Field(L.T("Editor for remote files (empty for the system's)"), editor), Field(L.T("Server that passes shared terminals along (empty uses the sync server)"), shareServer), Field(L.T("Key that shows or hides the window from anywhere (for example Ctrl+Oem3, applies after a restart)"), summon), fromTop, mcp, mcpFiles, connectAi, mcpRelay, mcpRelayDetails, mcpHttp, mcpHttpDetails, Field(L.T("Text to highlight (one per line: #ff5555 error)"), highlights), Field(L.T("Tell me when the output shows (one word or regular expression per line, for new terminals; \"pattern => text\" types the text and Enter instead)"), triggers) } } }, cancel, save);
     });
 
     /// <summary>

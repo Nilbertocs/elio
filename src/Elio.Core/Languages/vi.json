@@ -396,6 +396,7 @@
   "Link": "Liên kết",
   "Local": "Cục bộ",
   "Local shell": "Shell cục bộ",
+  "Default local shell": "Shell cục bộ mặc định",
   "Localtonet device": "Thiết bị Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Thiết bị Localtonet chưa thể dùng làm jump host.",
   "Localtonet returned an empty response.": "Localtonet trả về phản hồi trống.",

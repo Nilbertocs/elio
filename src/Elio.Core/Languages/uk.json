@@ -396,6 +396,7 @@
   "Link": "Посилання",
   "Local": "Локальний",
   "Local shell": "Локальна оболонка",
+  "Default local shell": "Типова локальна оболонка",
   "Localtonet device": "Пристрій Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Пристрої Localtonet поки що не можна використовувати як проміжні хости.",
   "Localtonet returned an empty response.": "Localtonet повернув порожню відповідь.",

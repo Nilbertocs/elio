@@ -396,6 +396,7 @@
   "Link": "Kiungo",
   "Local": "Ya ndani",
   "Local shell": "Shell ya ndani",
+  "Default local shell": "Shell ya ndani ya chaguo-msingi",
   "Localtonet device": "Kifaa cha Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Vifaa vya Localtonet bado haviwezi kutumika kama jump host.",
   "Localtonet returned an empty response.": "Localtonet ilirudisha jibu tupu.",

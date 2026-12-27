@@ -396,6 +396,7 @@
   "Link": "Link",
   "Local": "Local",
   "Local shell": "Shell local",
+  "Default local shell": "Shell local implicit",
   "Localtonet device": "Dispozitiv Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Dispozitivele Localtonet nu pot fi încă folosite ca jump hosts.",
   "Localtonet returned an empty response.": "Localtonet a returnat un răspuns gol.",

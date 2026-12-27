@@ -396,6 +396,7 @@
   "Link": "பகிர்வு இணைப்பு",
   "Local": "உள்ளூர்",
   "Local shell": "உள்ளூர் shell",
+  "Default local shell": "இயல்புநிலை உள்ளூர் shell",
   "Localtonet device": "Localtonet சாதனம்",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet சாதனங்களை இன்னும் jump hosts ஆகப் பயன்படுத்த முடியாது.",
   "Localtonet returned an empty response.": "Localtonet வெற்றுப் பதிலை அளித்தது.",

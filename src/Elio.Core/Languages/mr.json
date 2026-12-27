@@ -396,6 +396,7 @@
   "Link": "लिंक",
   "Local": "लोकल",
   "Local shell": "लोकल शेल",
+  "Default local shell": "डीफॉल्ट लोकल शेल",
   "Localtonet device": "Localtonet डिव्हाइस",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet डिव्हाइस अद्याप जंप होस्ट म्हणून वापरता येत नाहीत.",
   "Localtonet returned an empty response.": "Localtonet ने रिकामा प्रतिसाद दिला.",
