@@ -95,15 +95,16 @@ public sealed class TerminalFolderSshdIntegrationTests
     });
 
     [SshdFact]
-    public async Task OnlyAShellThatWaitsForCommands_IsToldFromOtherPrograms()
+    public Task OnlyAShellThatWaitsForCommands_IsToldFromOtherPrograms() => InOwnFolderAsync(async folder =>
     {
+        await OutsideAsync($"echo 'echo ready; read x' > {folder}/script");
         await using SshTransport terminal = await TerminalAsync();
-        Task<bool> ShellAsync() => terminal.Files.IsShellInFrontAsync(CancellationToken.None).WaitAsync(Patience);
+        async Task<bool> ShellAsync() => await terminal.Files.DoesShellWaitAsync(CancellationToken.None).WaitAsync(Patience) ?? throw new InvalidOperationException("The server cannot tell.");
         await DoAsync(terminal, "true");
         Assert.True(await ShellAsync());
 
         // A program, a script, and a command given to a shell. What is typed would go to each of them.
-        foreach (string program in new[] { "cat", "bash /dev/fd/3 3<<<'echo rea\"\"dy; read x'", "bash -c 'echo rea\"\"dy; read x; true'" })
+        foreach (string program in new[] { "cat", $"bash {folder}/script", "bash -c 'echo rea\"\"dy; read x; true'" })
         {
             await terminal.WriteAsync(Encoding.UTF8.GetBytes((program == "cat" ? "echo rea\"\"dy; cat" : program) + "\r"), CancellationToken.None);
             await UntilHeardAsync(terminal, "ready");
@@ -116,10 +117,66 @@ public sealed class TerminalFolderSshdIntegrationTests
             Assert.True(await ShellAsync(), "after " + program);
         }
 
-        await terminal.WriteAsync("exec bash -i\r"u8.ToArray(), CancellationToken.None);
+        // Another shell in place of the first, which may take what is typed too early with it.
+        await terminal.WriteAsync("echo rea\"\"dy; exec bash -i\r"u8.ToArray(), CancellationToken.None);
+        await UntilHeardAsync(terminal, "ready");
+        await Task.Delay(500);
         await DoAsync(terminal, "true");
-        Assert.True(await ShellAsync());
-    }
+        for (int i = 0; i < 100 && !await ShellAsync(); i++) await Task.Delay(50);
+        Assert.True(await ShellAsync(), "another shell");
+    });
+
+    /// <summary>
+    /// A shell is in front during its whole login, and what is typed then goes to whatever that turns into. Its profile runs
+    /// a program, then one that sets the terminal the way a shell does at its prompt, and then it asks something, as some do.
+    /// </summary>
+    [SshdTheory]
+    [InlineData("bash -i", ".bashrc", "read x; read -n 1 x")]
+    [InlineData("zsh -i", ".zshrc", "read x; read -k 1 x")]
+    [InlineData("fish -i", ".config/fish/config.fish", "")]
+    [InlineData("ash -i", ".profile", "read x")]
+    [InlineData("dash -i", ".profile", "read x")]
+    [InlineData("mksh -i", ".profile", "read x")]
+    [InlineData("ksh93 -i", ".profile", "read x; set -o emacs && read x")]
+    public Task AShellThatIsBusyWithItsProfile_DoesNotWaitForCommands(string shell, string profile, string questions) => InOwnFolderAsync(async folder =>
+    {
+        // Not every server these run against has them all.
+        string program = shell[..shell.IndexOf(' ')];
+        if ((await OutsideAsync($"command -v {program} || true")).Length == 0) return;
+
+        await using SshTransport terminal = await TerminalAsync();
+        Task<bool?> WaitsAsync() => terminal.Files.DoesShellWaitAsync(CancellationToken.None).WaitAsync(Patience);
+        Task TypeAsync(string text) => terminal.WriteAsync(Encoding.UTF8.GetBytes(text), CancellationToken.None).AsTask();
+
+        // Each step says that it has begun, and ends once it is told to: the programs through a pipe, the questions with a key.
+        string[] steps = [$"cat {folder}/pipe", $"stty raw -echo; cat {folder}/pipe; stty sane", .. questions.Split("; ", StringSplitOptions.RemoveEmptyEntries)];
+        string lines = string.Join('\n', steps.Select((step, i) => $"echo st''ep-{i}\n{step}"));
+        await OutsideAsync($"mkdir -p {folder}/.config/fish; mkfifo {folder}/pipe; cat > {folder}/{profile} <<'EOF'\n{lines}\nEOF");
+        await DoAsync(terminal, "true");
+        await TypeAsync($"exec env HOME={folder} ENV={folder}/.profile {shell}\r");
+        for (int i = 0; i < steps.Length; i++)
+        {
+            await UntilHeardAsync(terminal, "step-" + i);
+            await Task.Delay(200);
+            Assert.False(await WaitsAsync(), steps[i]);
+            if (steps[i].Contains("cat", StringComparison.Ordinal)) await OutsideAsync($"echo > {folder}/pipe");
+            else await TypeAsync(" \r");
+        }
+
+        await UntilWaitsAsync();
+        // Some of them sleep themselves, without another program in front.
+        await TypeAsync("echo re\"\"ady; sleep 100\r");
+        await UntilHeardAsync(terminal, "ready");
+        Assert.False(await WaitsAsync(), "a command");
+        await TypeAsync("\u0003");
+        await UntilWaitsAsync();
+
+        async Task UntilWaitsAsync()
+        {
+            for (int i = 0; i < 100 && await WaitsAsync() != true; i++) await Task.Delay(50);
+            Assert.True(await WaitsAsync(), "the prompt");
+        }
+    });
 
     [SshdFact]
     public Task InsideTmux_TheShellThatIsShownCounts() => InOwnFolderAsync(async folder =>

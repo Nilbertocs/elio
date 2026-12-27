@@ -26,8 +26,8 @@ namespace Elio.UI;
 /// <param name="ask">Asks the server once, given where the terminal is thought to be. Null where there is no way to ask.</param>
 /// <param name="enteredAt">When Enter was last pressed in the terminal, on the same clock. Zero for never.</param>
 /// <param name="clock">The time in milliseconds, from any starting point. Replaced in tests.</param>
-/// <param name="isShellInFront">Asks the server whether a shell waits for commands in the terminal. Null where there is no way to ask.</param>
-internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<string?>>? ask, Func<long> enteredAt, Func<long>? clock = null, Func<CancellationToken, Task<bool>>? isShellInFront = null)
+/// <param name="doesShellWait">Asks the server whether a shell waits for commands in the terminal, which it may not be able to tell. Null where there is no way to ask.</param>
+internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<string?>>? ask, Func<long> enteredAt, Func<long>? clock = null, Func<CancellationToken, Task<bool?>>? doesShellWait = null)
 {
     private const int Tries = 3;
 
@@ -75,6 +75,9 @@ internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<strin
     /// <summary>Whether something was printed, and nothing more for a moment, as when a shell waits at its prompt.</summary>
     public bool AtRest => Volatile.Read(ref _outputAt) is > 0 and long at && _clock() - at >= Rest.TotalMilliseconds;
 
+    /// <summary>Whether anything was printed yet.</summary>
+    public bool HasPrinted => Volatile.Read(ref _outputAt) > 0;
+
     /// <summary>Something was printed. Called on whatever thread notices it.</summary>
     public void Printed()
     {
@@ -106,18 +109,18 @@ internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<strin
         return GaveUp ? Task.FromResult(false) : _question = AskOnceAsync();
     }
 
-    /// <summary>Whether a shell waits for commands in the terminal. False too where that cannot be known.</summary>
-    public async Task<bool> IsShellInFrontAsync()
+    /// <summary>Whether a shell waits for commands in the terminal. Null where that cannot be known.</summary>
+    public async Task<bool?> DoesShellWaitAsync()
     {
-        if (isShellInFront is null) return false;
+        if (doesShellWait is null) return null;
         try
         {
             using var patience = new CancellationTokenSource(Patience);
-            return await Task.Run(() => isShellInFront(patience.Token));
+            return await Task.Run(() => doesShellWait(patience.Token));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            return false;
+            return null;
         }
     }
 
@@ -211,7 +214,7 @@ public sealed partial class WorkspaceView
 
         SshTransport? transport = pane.Ssh;
         var folder = new TerminalFolder(transport is null ? null : (known, cancellation) => transport.Files.FolderOfTerminalAsync(known, cancellation), () => session.EnteredAt,
-            isShellInFront: transport is null ? null : cancellation => transport.Files.IsShellInFrontAsync(cancellation));
+            doesShellWait: transport is null ? null : cancellation => transport.Files.DoesShellWaitAsync(cancellation));
         pane.Folder = folder;
 
         // Both arrive on the thread output is read on, and the first may do so without end. The window is told once until it has looked.
@@ -345,8 +348,11 @@ public sealed partial class WorkspaceView
         return folder.Path;
     }
 
-    // How long a login script may take before a terminal is left where it is.
-    internal static TimeSpan ScriptPatience { get; set; } = TimeSpan.FromSeconds(10);
+    // How long a login may take, with what is typed after it, before a terminal is left where it is. This runs from the
+    // first thing that is printed: some servers are busy for as long as that before they say anything.
+    internal static TimeSpan LoginPatience { get; set; } = TimeSpan.FromSeconds(10);
+
+    private static readonly TimeSpan SilentPatience = TimeSpan.FromMinutes(1);
 
     // How long closing waits at most for the servers to say where their terminals are.
     private static readonly TimeSpan LastFolderPatience = TimeSpan.FromSeconds(1);
@@ -357,7 +363,7 @@ public sealed partial class WorkspaceView
     private static bool GoesBack(TerminalPane pane) => pane.Host.Kind == HostKind.Ssh && pane.OpenTransport is null;
 
     // What a server runs in place of a shell, or types by itself after the login, may be a program that would get the command.
-    // There the server has to say first that a shell is in front.
+    // A server that cannot say whether a shell waits for it is not taken for one where it does.
     private static bool MayNotBeAShell(TerminalPane pane) => !string.IsNullOrWhiteSpace(pane.Host.RemoteCommand) || !string.IsNullOrWhiteSpace(pane.Host.LoginScript);
 
     // What cmd, PowerShell or Git Bash would not take as it is between double quotes.
@@ -381,6 +387,33 @@ public sealed partial class WorkspaceView
         GoesBack(pane) && (pane.StartDirectory ?? pane.Folder?.Path) is string path && CommandFor(path) is not null ? path : null;
 
     /// <summary>
+    /// Waits until a shell waits for commands in a terminal that was just connected. That can take a while: a login has its
+    /// own things to run, and what is typed before it is through goes to whatever it starts. False if it is not to be waited
+    /// for any longer, because it takes too long, the user has begun to type, or the terminal was connected again.
+    /// </summary>
+    private static async Task<bool> ShellWaitsAsync(TerminalPane pane, TerminalSession session, TerminalFolder folder)
+    {
+        bool printed = false;
+        for (long end = Environment.TickCount64 + (long)SilentPatience.TotalMilliseconds; Environment.TickCount64 < end && !session.Typed && ReferenceEquals(pane.Folder, folder);)
+        {
+            if (!printed && folder.HasPrinted) (printed, end) = (true, Environment.TickCount64 + (long)LoginPatience.TotalMilliseconds);
+
+            bool atRest = folder.AtRest;
+            if (atRest)
+            {
+                bool? waits = await folder.DoesShellWaitAsync();
+
+                // Where a script has more to type, a shell is at its prompt between two lines, and what it prints then is new.
+                if (waits != false && folder.AtRest && Environment.TickCount64 < end) return waits ?? !MayNotBeAShell(pane);
+            }
+
+            await Task.Delay(atRest ? 250 : 50);
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Takes a shell on a server to the folder it was in the last time, by typing the command for it once the prompt is there.
     /// Not if it is there already, nor if the user was faster and has begun to type.
     /// </summary>
@@ -389,25 +422,16 @@ public sealed partial class WorkspaceView
         if (pane.StartDirectory is not string path || pane.Folder is not { } folder || !GoesBack(pane)) return;
 
         string? command = CommandFor(path);
-        bool asks = MayNotBeAShell(pane), isShell = !asks;
-        if (command is not null)
-        {
-            if (!asks) await FolderOfAsync(pane);
-            for (long end = Environment.TickCount64 + (long)(asks ? ScriptPatience : FolderPatience).TotalMilliseconds; Environment.TickCount64 < end && !session.Typed && ReferenceEquals(pane.Folder, folder);)
-            {
-                if (folder.AtRest && (isShell || (isShell = await folder.IsShellInFrontAsync()))) break;
-                await Task.Delay(asks ? 250 : 50);
-            }
+        bool ready = command is not null && await ShellWaitsAsync(pane, session, folder);
 
-            // The script may have gone somewhere itself.
-            if (asks && isShell) await FolderOfAsync(pane);
-        }
+        // Only now is the login through, which may have gone somewhere itself.
+        if (ready) await FolderOfAsync(pane);
 
         // Connected again meanwhile, which has a try of its own.
         if (!ReferenceEquals(pane.Folder, folder)) return;
 
         pane.StartDirectory = null;
-        if (command is null || !isShell || session.Typed || folder.Path == path) return;
+        if (!ready || session.Typed || folder.Path == path) return;
 
         // The blank in front keeps it out of the history of a shell that is set to leave such lines out.
         session.SendText($" {command}\r");

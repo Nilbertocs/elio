@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.
+- What a server prints the moment you connect could be missing from a saved output or a recording, and **Tell me when the output shows** could miss it.
 
 ## [0.5.2] - 2026-12-27
 
