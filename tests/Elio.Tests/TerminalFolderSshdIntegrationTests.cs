@@ -201,8 +201,12 @@ public sealed class TerminalFolderSshdIntegrationTests
 
         async Task UntilWaitsAsync()
         {
-            for (int i = 0; i < 100 && await WaitsAsync() != true; i++) await Task.Delay(50);
-            if (await WaitsAsync() == true) return;
+            // Once is enough: a shell may draw its prompt anew right after, and is busy with that for a moment.
+            for (int i = 0; i < 100; i++)
+            {
+                if (await WaitsAsync() == true) return;
+                await Task.Delay(50);
+            }
 
             string state = await OutsideAsync($"for p in $(pgrep {program}); do cat /proc/$p/stat; tr '\\0' ' ' < /proc/$p/cmdline; stty -a < /proc/$p/fd/0; done 2>&1; true");
             Assert.Fail($"No prompt, heard: {JsonSerializer.Serialize(Heard())}\n{state}");
