@@ -396,6 +396,7 @@
   "Link": "Odkaz",
   "Local": "Lokální",
   "Local shell": "Lokální shell",
+  "Default local shell": "Výchozí místní shell",
   "Localtonet device": "Zařízení Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Zařízení Localtonet zatím nelze používat jako jump hosty.",
   "Localtonet returned an empty response.": "Localtonet vrátil prázdnou odpověď.",

@@ -396,6 +396,7 @@
   "Link": "Paylaşım bağlantısı",
   "Local": "Yerel",
   "Local shell": "Yerel shell",
+  "Default local shell": "Varsayılan yerel shell",
   "Localtonet device": "Localtonet cihazı",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet cihazları henüz jump host olarak kullanılamaz.",
   "Localtonet returned an empty response.": "Localtonet boş yanıt döndü.",

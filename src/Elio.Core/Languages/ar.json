@@ -396,6 +396,7 @@
   "Link": "الرابط",
   "Local": "محلي",
   "Local shell": "شل محلي",
+  "Default local shell": "الشل المحلي الافتراضي",
   "Localtonet device": "جهاز Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "لا يمكن استخدام أجهزة Localtonet كـ Jump hosts حتى الآن.",
   "Localtonet returned an empty response.": "أعاد Localtonet استجابة فارغة.",

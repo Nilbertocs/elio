@@ -396,6 +396,7 @@
   "Link": "Tautan",
   "Local": "Lokal",
   "Local shell": "Shell lokal",
+  "Default local shell": "Shell lokal bawaan",
   "Localtonet device": "Perangkat Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Perangkat Localtonet belum dapat digunakan sebagai jump host.",
   "Localtonet returned an empty response.": "Localtonet mengembalikan respons kosong.",

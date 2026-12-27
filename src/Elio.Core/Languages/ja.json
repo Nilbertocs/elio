@@ -396,6 +396,7 @@
   "Link": "リンク",
   "Local": "ローカル",
   "Local shell": "ローカルシェル",
+  "Default local shell": "既定のローカルシェル",
   "Localtonet device": "Localtonet デバイス",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet デバイスはまだ踏み台サーバーとして使用できません。",
   "Localtonet returned an empty response.": "Localtonet から空の応答が返されました。",

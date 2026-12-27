@@ -396,6 +396,7 @@
   "Link": "Ссылка",
   "Local": "Локальный",
   "Local shell": "Локальная оболочка",
+  "Default local shell": "Локальная оболочка по умолчанию",
   "Localtonet device": "Устройство Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "Устройства Localtonet пока нельзя использовать как промежуточные хосты.",
   "Localtonet returned an empty response.": "Localtonet вернул пустой ответ.",

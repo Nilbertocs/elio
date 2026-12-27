@@ -396,6 +396,7 @@
   "Link": "链接",
   "Local": "本地",
   "Local shell": "本地 Shell",
+  "Default local shell": "默认本地 Shell",
   "Localtonet device": "Localtonet 设备",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet 设备暂时不能用作跳板机。",
   "Localtonet returned an empty response.": "Localtonet 返回了空响应。",

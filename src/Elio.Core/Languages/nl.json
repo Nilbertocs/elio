@@ -396,6 +396,7 @@
   "Link": "Link",
   "Local": "Lokaal",
   "Local shell": "Lokale shell",
+  "Default local shell": "Standaard lokale shell",
   "Localtonet device": "Localtonet-apparaat",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet-apparaten kunnen nog niet als jumphost worden gebruikt.",
   "Localtonet returned an empty response.": "Localtonet gaf een leeg antwoord.",

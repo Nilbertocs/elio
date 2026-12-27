@@ -396,6 +396,7 @@
   "Link": "링크",
   "Local": "로컬",
   "Local shell": "로컬 셸",
+  "Default local shell": "기본 로컬 셸",
   "Localtonet device": "Localtonet 기기",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet 기기는 아직 점프 호스트로 사용할 수 없습니다.",
   "Localtonet returned an empty response.": "Localtonet에서 빈 응답을 반환했습니다.",

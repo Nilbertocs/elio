@@ -186,6 +186,14 @@ public sealed partial class HostListView : UserControl
         ?? AppServices.Localtonet.Devices.FirstOrDefault(h => h.Id == id)
         ?? AppServices.LocalShells.FirstOrDefault(h => h.Id == id);
 
+    /// <summary>The shells the user added.</summary>
+    public IReadOnlyList<HostEntry> OwnShells => Sorted(_library.Hosts.Where(h => h.Kind == HostKind.Local)).ToList();
+
+    /// <summary>The local shell that opens when the user does not say which. Null where there is none, as on a phone.</summary>
+    public HostEntry? DefaultShell =>
+        AppServices.LocalShells.Concat(OwnShells).FirstOrDefault(shell => shell.Id == AppServices.Settings.DefaultShell)
+        ?? AppServices.LocalShells.FirstOrDefault();
+
     public HostListView(DialogHost dialogs)
     {
         _dialogs = dialogs;
@@ -306,9 +314,28 @@ public sealed partial class HostListView : UserControl
     /// <summary>Opens the usual shell of this computer, and beside that, with an arrow or a right click, any other one.</summary>
     private Control ShellButtons()
     {
-        Button shell = HeaderButton(ElioStyle.IconTerminal, L.T("Open local shell: {0}", AppServices.LocalShells[0].Name));
+        Button shell = HeaderButton(ElioStyle.IconTerminal, L.T("Open local shell"));
         shell.Tag = "local-shell";
-        shell.Click += (_, _) => ConnectRequested?.Invoke(AppServices.LocalShells[0]);
+        shell.Click += (_, _) =>
+        {
+            if (DefaultShell is HostEntry entry) ConnectRequested?.Invoke(entry);
+        };
+
+        // Which one that is changes with the settings, and when a shell of the user's own is renamed or deleted.
+        void NameIt()
+        {
+            string name = L.T("Open local shell: {0}", DefaultShell?.Name ?? string.Empty);
+            ToolTip.SetTip(shell, name);
+            Avalonia.Automation.AutomationProperties.SetName(shell, name);
+        }
+
+        shell.PointerEntered += (_, _) => NameIt();
+        shell.AttachedToVisualTree += (_, _) =>
+        {
+            NameIt();
+            AppServices.SettingsChanged += NameIt;
+        };
+        shell.DetachedFromVisualTree += (_, _) => AppServices.SettingsChanged -= NameIt;
 
         // Made anew each time, since the user can have added one. A menu that is opened from here does not say that it opens.
         var menu = new ContextMenu { Placement = PlacementMode.BottomEdgeAlignedLeft };
@@ -340,7 +367,7 @@ public sealed partial class HostListView : UserControl
         MenuItem Open(HostEntry shell) => Named(shell, () => ConnectRequested?.Invoke(shell));
 
         List<Control> choices = [.. AppServices.LocalShells.Select(Open)];
-        List<HostEntry> own = Sorted(_library.Hosts.Where(h => h.Kind == HostKind.Local)).ToList();
+        IReadOnlyList<HostEntry> own = OwnShells;
         if (own.Count > 0) choices.Add(new Separator());
         choices.AddRange(own.Select(Open));
         choices.Add(new Separator());

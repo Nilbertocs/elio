@@ -396,6 +396,7 @@
   "Link": "קישור",
   "Local": "מקומי",
   "Local shell": "shell מקומי",
+  "Default local shell": "shell מקומי כברירת מחדל",
   "Localtonet device": "מכשיר Localtonet",
   "Localtonet devices cannot be used as jump hosts yet.": "עדיין לא ניתן להשתמש במכשירי Localtonet כ-jump hosts.",
   "Localtonet returned an empty response.": "Localtonet החזיר תשובה ריקה.",

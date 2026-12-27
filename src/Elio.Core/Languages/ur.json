@@ -396,6 +396,7 @@
   "Link": "لنک",
   "Local": "لوکل",
   "Local shell": "لوکل shell",
+  "Default local shell": "ڈیفالٹ لوکل shell",
   "Localtonet device": "Localtonet ڈیوائس",
   "Localtonet devices cannot be used as jump hosts yet.": "Localtonet ڈیوائسز کو ابھی jump hosts کے طور پر استعمال نہیں کیا جا سکتا۔",
   "Localtonet returned an empty response.": "Localtonet نے خالی جواب دیا۔",
