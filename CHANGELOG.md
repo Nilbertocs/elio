@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The release workflow also makes the bundle for Google Play. It keeps it in a draft release, which only the maintainers see.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added
