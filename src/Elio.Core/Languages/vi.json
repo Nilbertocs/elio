@@ -509,6 +509,7 @@
   "Reset text size": "Đặt lại cỡ chữ",
   "Restore defaults": "Khôi phục mặc định",
   "Restore tabs at startup": "Khôi phục các tab khi khởi động",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Đóng terminal khi shell của nó kết thúc, ví dụ bằng exit hoặc Ctrl+D",
   "Resume": "Tiếp tục",
   "Retry": "Thử lại",
   "Run": "Chạy",

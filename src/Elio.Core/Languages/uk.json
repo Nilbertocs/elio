@@ -509,6 +509,7 @@
   "Reset text size": "Скинути розмір тексту",
   "Restore defaults": "Відновити типові значення",
   "Restore tabs at startup": "Відновлювати вкладки під час запуску",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Закривати термінал, коли його оболонка завершується, наприклад через exit або Ctrl+D",
   "Resume": "Відновити",
   "Retry": "Повторити",
   "Run": "Виконати",

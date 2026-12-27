@@ -509,6 +509,7 @@
   "Reset text size": "Resetați dimensiunea textului",
   "Restore defaults": "Restabiliți valorile implicite",
   "Restore tabs at startup": "Restaurați filele la pornire",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Închide un terminal când shell-ul său se încheie, de exemplu cu exit sau Ctrl+D",
   "Resume": "Reluați",
   "Retry": "Reîncercați",
   "Run": "Rulați",

@@ -509,6 +509,7 @@
   "Reset text size": "Tekstgrootte herstellen",
   "Restore defaults": "Standaardwaarden herstellen",
   "Restore tabs at startup": "Tabbladen herstellen bij opstarten",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Een terminal sluiten als de shell eindigt, bijvoorbeeld met exit of Ctrl+D",
   "Resume": "Hervatten",
   "Retry": "Opnieuw proberen",
   "Run": "Uitvoeren",

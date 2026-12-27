@@ -509,6 +509,7 @@
   "Reset text size": "Επαναφορά μεγέθους κειμένου",
   "Restore defaults": "Επαναφορά προεπιλογών",
   "Restore tabs at startup": "Επαναφορά καρτελών κατά την εκκίνηση",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Κλείσιμο ενός τερματικού όταν τελειώνει το shell του, για παράδειγμα με exit ή Ctrl+D",
   "Resume": "Επανέναρξη",
   "Retry": "Επανάληψη",
   "Run": "Εκτέλεση",

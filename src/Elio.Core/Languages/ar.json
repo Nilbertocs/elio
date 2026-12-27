@@ -509,6 +509,7 @@
   "Reset text size": "إعادة تعيين حجم النص",
   "Restore defaults": "استعادة الإعدادات الافتراضية",
   "Restore tabs at startup": "استعادة علامات التبويب عند بدء التشغيل",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "إغلاق الطرفية عند انتهاء الشل فيها، مثلاً باستخدام exit أو Ctrl+D",
   "Resume": "استئناف",
   "Retry": "إعادة المحاولة",
   "Run": "تشغيل",

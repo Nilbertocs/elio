@@ -509,6 +509,7 @@
   "Reset text size": "متن کا سائز ری سیٹ کریں",
   "Restore defaults": "ڈیفالٹس بحال کریں",
   "Restore tabs at startup": "شروع ہونے پر ٹیبز بحال کریں",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Shell ختم ہونے پر ٹرمینل بند کریں، مثلاً exit یا Ctrl+D سے",
   "Resume": "دوبارہ شروع کریں",
   "Retry": "دوبارہ کوشش کریں",
   "Run": "چلائیں",

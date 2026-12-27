@@ -509,6 +509,7 @@
   "Reset text size": "टेक्स्ट का आकार रीसेट करें",
   "Restore defaults": "डिफ़ॉल्ट वापस लाएँ",
   "Restore tabs at startup": "शुरू होने पर टैब वापस लाएँ",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "शेल समाप्त होने पर टर्मिनल बंद करें, जैसे exit या Ctrl+D से",
   "Resume": "फिर शुरू करें",
   "Retry": "फिर कोशिश करें",
   "Run": "चलाएँ",

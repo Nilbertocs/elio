@@ -509,6 +509,7 @@
   "Reset text size": "بازنشانی اندازه متن",
   "Restore defaults": "بازگردانی پیش‌فرض‌ها",
   "Restore tabs at startup": "بازگردانی زبانه‌ها هنگام شروع",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "بستن پایانه وقتی شل آن پایان می‌یابد، مثلاً با exit یا Ctrl+D",
   "Resume": "از سرگیری",
   "Retry": "تلاش دوباره",
   "Run": "اجرا",

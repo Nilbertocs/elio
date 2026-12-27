@@ -509,6 +509,7 @@
   "Reset text size": "Yazı boyutunu sıfırla",
   "Restore defaults": "Varsayılanlara dön",
   "Restore tabs at startup": "Sekmeleri açılışta geri getir",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Shell sona erince terminali kapat, örneğin exit veya Ctrl+D ile",
   "Resume": "Sürdür",
   "Retry": "Tekrar dene",
   "Run": "Çalıştır",

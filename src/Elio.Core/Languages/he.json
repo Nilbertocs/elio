@@ -509,6 +509,7 @@
   "Reset text size": "איפוס גודל הטקסט",
   "Restore defaults": "שחזור ברירות מחדל",
   "Restore tabs at startup": "שחזור לשוניות בהפעלה",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "סגירת מסוף כשה-shell שלו מסתיים, למשל עם exit או Ctrl+D",
   "Resume": "חידוש",
   "Retry": "ניסיון חוזר",
   "Run": "הרצה",

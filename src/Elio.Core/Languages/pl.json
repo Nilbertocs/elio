@@ -509,6 +509,7 @@
   "Reset text size": "Resetuj rozmiar tekstu",
   "Restore defaults": "Przywróć domyślne",
   "Restore tabs at startup": "Przywracaj karty przy uruchamianiu",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Zamykaj terminal, gdy jego powłoka się kończy, na przykład przez exit lub Ctrl+D",
   "Resume": "Wznów",
   "Retry": "Ponów",
   "Run": "Uruchom",
