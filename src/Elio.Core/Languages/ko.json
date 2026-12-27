@@ -408,6 +408,7 @@
   "Modified": "수정한 날짜",
   "Mosh could not be started on the server: {0}": "서버에서 Mosh를 시작할 수 없습니다: {0}",
   "Move to new window": "새 창으로 이동",
+  "Move pane to new tab": "분할 창을 새 탭으로 이동",
   "Multi-line paste": "여러 줄 붙여넣기",
   "Name": "이름",
   "Name lookup": "이름 조회",

@@ -408,6 +408,7 @@
   "Modified": "تاریخ تغییر",
   "Mosh could not be started on the server: {0}": "Mosh روی سرور اجرا نشد: {0}",
   "Move to new window": "انتقال به پنجره جدید",
+  "Move pane to new tab": "انتقال پنل به زبانه جدید",
   "Multi-line paste": "چسباندن چندخطی",
   "Name": "نام",
   "Name lookup": "جست‌وجوی نام (DNS)",

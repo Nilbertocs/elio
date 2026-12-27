@@ -408,6 +408,7 @@
   "Modified": "Değiştirilme tarihi",
   "Mosh could not be started on the server: {0}": "Mosh sunucuda başlatılamadı: {0}",
   "Move to new window": "Yeni pencereye taşı",
+  "Move pane to new tab": "Bölmeyi yeni sekmeye taşı",
   "Multi-line paste": "Çok satırlı yapıştırma",
   "Name": "Ad",
   "Name lookup": "Ad çözümleme",

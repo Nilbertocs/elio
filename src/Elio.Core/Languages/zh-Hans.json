@@ -408,6 +408,7 @@
   "Modified": "修改时间",
   "Mosh could not be started on the server: {0}": "无法在服务器上启动 Mosh：{0}",
   "Move to new window": "移动到新窗口",
+  "Move pane to new tab": "将窗格移动到新标签页",
   "Multi-line paste": "多行粘贴",
   "Name": "名称",
   "Name lookup": "名称解析",

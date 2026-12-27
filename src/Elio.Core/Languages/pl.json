@@ -408,6 +408,7 @@
   "Modified": "Zmodyfikowano",
   "Mosh could not be started on the server: {0}": "Nie można uruchomić Mosh na serwerze: {0}",
   "Move to new window": "Przenieś do nowego okna",
+  "Move pane to new tab": "Przenieś okienko do nowej karty",
   "Multi-line paste": "Wklejanie wielu wierszy",
   "Name": "Nazwa",
   "Name lookup": "Rozpoznawanie nazwy (DNS)",

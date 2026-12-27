@@ -408,6 +408,7 @@
   "Modified": "Изменён",
   "Mosh could not be started on the server: {0}": "Не удалось запустить Mosh на сервере: {0}",
   "Move to new window": "Переместить в новое окно",
+  "Move pane to new tab": "Переместить панель в новую вкладку",
   "Multi-line paste": "Вставка нескольких строк",
   "Name": "Имя",
   "Name lookup": "Разрешение имени (DNS)",

@@ -408,6 +408,7 @@
   "Modified": "تاريخ التعديل",
   "Mosh could not be started on the server: {0}": "تعذر تشغيل Mosh على الخادم: {0}",
   "Move to new window": "نقل إلى نافذة جديدة",
+  "Move pane to new tab": "نقل الجزء إلى علامة تبويب جديدة",
   "Multi-line paste": "لصق متعدد الأسطر",
   "Name": "الاسم",
   "Name lookup": "تحليل الاسم (DNS)",
