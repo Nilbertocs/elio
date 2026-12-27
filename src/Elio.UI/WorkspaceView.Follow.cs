@@ -26,7 +26,8 @@ namespace Elio.UI;
 /// <param name="ask">Asks the server once, given where the terminal is thought to be. Null where there is no way to ask.</param>
 /// <param name="enteredAt">When Enter was last pressed in the terminal, on the same clock. Zero for never.</param>
 /// <param name="clock">The time in milliseconds, from any starting point. Replaced in tests.</param>
-internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<string?>>? ask, Func<long> enteredAt, Func<long>? clock = null)
+/// <param name="isShellInFront">Asks the server whether a shell waits for commands in the terminal. Null where there is no way to ask.</param>
+internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<string?>>? ask, Func<long> enteredAt, Func<long>? clock = null, Func<CancellationToken, Task<bool>>? isShellInFront = null)
 {
     private const int Tries = 3;
 
@@ -103,6 +104,21 @@ internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<strin
     {
         if (_question is { IsCompleted: false } asked) return asked;
         return GaveUp ? Task.FromResult(false) : _question = AskOnceAsync();
+    }
+
+    /// <summary>Whether a shell waits for commands in the terminal. False too where that cannot be known.</summary>
+    public async Task<bool> IsShellInFrontAsync()
+    {
+        if (isShellInFront is null) return false;
+        try
+        {
+            using var patience = new CancellationTokenSource(Patience);
+            return await Task.Run(() => isShellInFront(patience.Token));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return false;
+        }
     }
 
     private async Task<bool> AskOnceAsync()
@@ -194,7 +210,8 @@ public sealed partial class WorkspaceView
         }
 
         SshTransport? transport = pane.Ssh;
-        var folder = new TerminalFolder(transport is null ? null : (known, cancellation) => transport.Files.FolderOfTerminalAsync(known, cancellation), () => session.EnteredAt);
+        var folder = new TerminalFolder(transport is null ? null : (known, cancellation) => transport.Files.FolderOfTerminalAsync(known, cancellation), () => session.EnteredAt,
+            isShellInFront: transport is null ? null : cancellation => transport.Files.IsShellInFrontAsync(cancellation));
         pane.Folder = folder;
 
         // Both arrive on the thread output is read on, and the first may do so without end. The window is told once until it has looked.
@@ -328,23 +345,40 @@ public sealed partial class WorkspaceView
         return folder.Path;
     }
 
+    // How long a login script may take before a terminal is left where it is.
+    internal static TimeSpan ScriptPatience { get; set; } = TimeSpan.FromSeconds(10);
+
     // How long closing waits at most for the servers to say where their terminals are.
     private static readonly TimeSpan LastFolderPatience = TimeSpan.FromSeconds(1);
 
     // Where a list of files is, or where it is to begin once it is connected.
     private static string? ShownIn(FilePanel panel) => panel.CurrentPath.Length > 0 ? panel.CurrentPath : panel.FirstFolder;
 
-    // Only a shell is taken back to its folder. What a server runs in place of one, or types by itself after the login, may be
-    // something else that would get the command. A folder of Windows is left out too: its shells do not agree on how to go there.
-    private static bool GoesBack(TerminalPane pane) =>
-        pane.Host.Kind == HostKind.Ssh && pane.OpenTransport is null && string.IsNullOrWhiteSpace(pane.Host.RemoteCommand) && string.IsNullOrWhiteSpace(pane.Host.LoginScript);
+    private static bool GoesBack(TerminalPane pane) => pane.Host.Kind == HostKind.Ssh && pane.OpenTransport is null;
 
-    private static bool CanGoTo(string? path) =>
-        path is { Length: > 0 } && path[0] == '/' && !path.Any(char.IsControl) && !(path.Length > 2 && char.IsAsciiLetter(path[1]) && path[2] == ':');
+    // What a server runs in place of a shell, or types by itself after the login, may be a program that would get the command.
+    // There the server has to say first that a shell is in front.
+    private static bool MayNotBeAShell(TerminalPane pane) => !string.IsNullOrWhiteSpace(pane.Host.RemoteCommand) || !string.IsNullOrWhiteSpace(pane.Host.LoginScript);
+
+    // What cmd, PowerShell or Git Bash would not take as it is between double quotes.
+    private const string NotForWindows = "\"\u201C\u201D\u201E$`%![]";
+
+    /// <summary>The command that takes a shell to a folder, or null for one that it is not safe to go to.</summary>
+    internal static string? CommandFor(string? path)
+    {
+        if (path is not { Length: > 0 } || path[0] != '/' || path.Any(char.IsControl)) return null;
+        if (!(path.Length > 2 && char.IsAsciiLetter(path[1]) && path[2] == ':')) return $"cd {ShellQuote.Posix(path)}";
+
+        // Windows, where it is not known which shell there is. All of them take this. Only cmd stays where it is when the
+        // folder is on another drive.
+        string windows = path.Length == 3 ? path[1..] + "\\" : path[1..].Replace('/', '\\');
+        if (path.Any(NotForWindows.Contains)) return null;
+        return windows.EndsWith('\\') ? $"cd {windows[..2]}/" : $"cd \"{windows}\"";
+    }
 
     /// <summary>The folder of a terminal on a server that it is to be in again when it is opened the next time.</summary>
     private static string? FolderToKeep(TerminalPane pane) =>
-        GoesBack(pane) && (pane.StartDirectory ?? pane.Folder?.Path) is string path && CanGoTo(path) ? path : null;
+        GoesBack(pane) && (pane.StartDirectory ?? pane.Folder?.Path) is string path && CommandFor(path) is not null ? path : null;
 
     /// <summary>
     /// Takes a shell on a server to the folder it was in the last time, by typing the command for it once the prompt is there.
@@ -354,20 +388,29 @@ public sealed partial class WorkspaceView
     {
         if (pane.StartDirectory is not string path || pane.Folder is not { } folder || !GoesBack(pane)) return;
 
-        if (CanGoTo(path))
+        string? command = CommandFor(path);
+        bool asks = MayNotBeAShell(pane), isShell = !asks;
+        if (command is not null)
         {
-            await FolderOfAsync(pane);
-            for (long end = Environment.TickCount64 + (long)FolderPatience.TotalMilliseconds; !folder.AtRest && Environment.TickCount64 < end;) await Task.Delay(50);
+            if (!asks) await FolderOfAsync(pane);
+            for (long end = Environment.TickCount64 + (long)(asks ? ScriptPatience : FolderPatience).TotalMilliseconds; Environment.TickCount64 < end && !session.Typed && ReferenceEquals(pane.Folder, folder);)
+            {
+                if (folder.AtRest && (isShell || (isShell = await folder.IsShellInFrontAsync()))) break;
+                await Task.Delay(asks ? 250 : 50);
+            }
+
+            // The script may have gone somewhere itself.
+            if (asks && isShell) await FolderOfAsync(pane);
         }
 
         // Connected again meanwhile, which has a try of its own.
         if (!ReferenceEquals(pane.Folder, folder)) return;
 
         pane.StartDirectory = null;
-        if (!CanGoTo(path) || session.Typed || folder.Path == path) return;
+        if (command is null || !isShell || session.Typed || folder.Path == path) return;
 
         // The blank in front keeps it out of the history of a shell that is set to leave such lines out.
-        session.SendText($" cd {ShellQuote.Posix(path)}\r");
+        session.SendText($" {command}\r");
         await Task.Delay(TerminalFolder.Rest * 2);
         await AskForFolderAsync(pane);
     }

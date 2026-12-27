@@ -106,7 +106,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
 
     private volatile bool _typed;
 
-    /// <summary>Whether anything was typed or pasted into it yet.</summary>
+    /// <summary>Whether anything was typed or pasted into it yet, apart from the server's own login script.</summary>
     public bool Typed => _typed;
 
     // Set by the engine in the middle of taking output, and raised once it has finished.
@@ -440,9 +440,12 @@ public sealed partial class TerminalSession : IAsyncDisposable
         SendTyped(ToServer(text));
     }
 
-    private void SendTyped(byte[] data)
+    /// <summary>Types what a server is set to have typed after the login. That is not the user typing.</summary>
+    public void SendLoginScript(string text) => SendTyped(ToServer(text), byUser: false);
+
+    private void SendTyped(byte[] data, bool byUser = true)
     {
-        _typed = true;
+        if (byUser) _typed = true;
         if (data.AsSpan().Contains((byte)'\r')) Volatile.Write(ref _enteredAt, Environment.TickCount64);
         _outgoing.Writer.TryWrite(data);
     }

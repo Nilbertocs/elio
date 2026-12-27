@@ -24,12 +24,16 @@ public sealed class RememberedFolderTests(WindowFixture app)
     }
 
     // As if the pane had been connected: a session the test plays the server of, which says that the shell is in its home.
-    private static void Connected(WindowDriver window, TerminalPane pane, Action<TerminalSession, ScriptedTransport> whilePending, Action<ScriptedTransport> after)
+    private static void Connected(WindowDriver window, TerminalPane pane, Action<TerminalSession, ScriptedTransport> whilePending, Action<ScriptedTransport> after, bool shell = false)
     {
         var transport = new ScriptedTransport();
         var session = new TerminalSession(transport, 80, 24);
-        string answer = "/home/me";
-        var folder = new TerminalFolder((_, _) => Task.FromResult<string?>(answer), () => session.EnteredAt);
+        long script = 0; // when Enter was last pressed before the way back
+        var folder = new TerminalFolder((_, _) => Task.FromResult<string?>(session.EnteredAt == script ? "/home/me" : "/srv/it's here"), () => session.EnteredAt, isShellInFront: _ =>
+        {
+            script = session.EnteredAt;
+            return Task.FromResult(shell);
+        });
         pane.Folder = folder;
         session.Start();
         try
@@ -37,7 +41,6 @@ public sealed class RememberedFolderTests(WindowFixture app)
             Task back = WorkspaceView.GoBackAsync(pane, session);
             window.Settle();
             whilePending(session, transport);
-            answer = "/srv/it's here";
             folder.Printed();
             window.Until(() => back.IsCompleted, "the way back");
             after(transport);
@@ -84,17 +87,48 @@ public sealed class RememberedFolderTests(WindowFixture app)
     });
 
     [EngineTheory]
-    [InlineData("/home/me", null)] // it is there already
-    [InlineData("/C:/Users/me", null)] // Windows, whose shells do not agree on how to go there
-    [InlineData("/srv\nreboot", null)]
-    [InlineData("srv", null)]
-    [InlineData("/srv", "menu")] // the script may have started something that would get the command
-    public void NothingIsTyped_WhereItIsNotNeededOrCouldGoWrong(string folder, string? script) => app.Run(window =>
+    [InlineData("/home/me")] // it is there already
+    [InlineData("/C:/Users/%me%")] // cmd would put something else in its place
+    [InlineData("/srv\nreboot")]
+    [InlineData("srv")]
+    public void NothingIsTyped_WhereItIsNotNeededOrCouldGoWrong(string folder) => app.Run(window =>
     {
-        TerminalPane pane = Restored(window, Server(script), folder);
+        TerminalPane pane = Restored(window, Server(), folder);
         Connected(window, pane, (_, _) => { }, transport => Assert.Empty(Heard(window, transport)));
-        if (script is not null) Assert.Null(Saved(window.View.Workspace).Directory);
     });
+
+    [EngineTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AfterALoginScript_OnlyAShellIsTakenBack(bool shell) => app.Run(window =>
+    {
+        TimeSpan patience = WorkspaceView.ScriptPatience;
+        WorkspaceView.ScriptPatience = TimeSpan.FromSeconds(1);
+        TerminalPane pane = Restored(window, Server("cd /tmp"), "/srv/it's here");
+        try
+        {
+            Connected(window, pane, (session, _) => session.SendLoginScript("cd /tmp\r"), transport =>
+                Assert.Equal(shell ? "cd /tmp\r cd '/srv/it'\\''s here'\r" : "cd /tmp\r", Heard(window, transport)), shell);
+        }
+        finally
+        {
+            WorkspaceView.ScriptPatience = patience;
+        }
+    });
+
+    [Theory]
+    [InlineData("/srv/my shop", "cd '/srv/my shop'")]
+    [InlineData("/C:/Users/me/my shop", "cd \"C:\\Users\\me\\my shop\"")]
+    [InlineData("/C:/", "cd C:/")]
+    [InlineData("/C:", "cd C:/")]
+    [InlineData("/c/Users", "cd /c/Users")]
+    [InlineData("/C:/a$(b)", null)]
+    [InlineData("/C:/a`b", null)]
+    [InlineData("/C:/a\u201Db", null)]
+    [InlineData("C:/Users", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void TheCommand_SuitsTheShellsThereAre(string? path, string? command) => Assert.Equal(command, WorkspaceView.CommandFor(path));
 
     [Fact]
     public void ListsOfFiles_BeginWhereTheyWere_AlsoWhenTheyWereNotConnectedMeanwhile() => app.Run(window =>

@@ -2400,7 +2400,7 @@ public sealed partial class WorkspaceView : UserControl
         if (host.RecordSessions && session.RecordingPath is null) pane.Owner.ToggleRecording(pane);
 
         if (host.Kind == HostKind.Ssh && !string.IsNullOrWhiteSpace(host.RemoteCommand)) session.SendText($"exec {host.RemoteCommand.Trim()}\r");
-        if (!string.IsNullOrWhiteSpace(host.LoginScript)) session.SendText(host.LoginScript.ReplaceLineEndings("\r").TrimEnd('\r') + "\r");
+        if (!string.IsNullOrWhiteSpace(host.LoginScript)) session.SendLoginScript(host.LoginScript.ReplaceLineEndings("\r").TrimEnd('\r') + "\r");
     }
 
     /// <summary>Marks the pane's tab when something in it asks to be looked at while it is not in front.</summary>
