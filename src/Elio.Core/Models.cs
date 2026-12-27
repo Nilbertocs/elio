@@ -1015,6 +1015,7 @@ public sealed class WorkspaceFile : IVersionedFile
 [JsonSerializable(typeof(IdentitySecret))]
 [JsonSerializable(typeof(LocaltonetCache))]
 [JsonSerializable(typeof(FrequentFoldersFile))]
+[JsonSerializable(typeof(ServerSystemsFile))]
 [JsonSerializable(typeof(HostAuthoritiesFile))]
 internal sealed partial class CoreJsonContext : JsonSerializerContext;
 
