@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.
+- On Windows, saving no longer fails when another program, such as a virus scanner or a backup, has Elio's file open for a moment. What was being saved was lost then.
 
 ## [0.5.2] - 2026-12-27
 
