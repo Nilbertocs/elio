@@ -3,6 +3,7 @@ using Elio.Core;
 using Elio.Terminal;
 using Elio.UI;
 using Elio.UI.Files;
+using Elio.UI.Terminal;
 using static Elio.Tests.SshdInWindow;
 
 namespace Elio.Tests;
@@ -24,15 +25,15 @@ public sealed class RememberedFolderTests(WindowFixture app)
     }
 
     // As if the pane had been connected: a session the test plays the server of, which says that the shell is in its home.
-    private static void Connected(WindowDriver window, TerminalPane pane, Action<TerminalSession, ScriptedTransport> whilePending, Action<ScriptedTransport> after, bool shell = false)
+    private static void Connected(WindowDriver window, TerminalPane pane, Action<TerminalSession, ScriptedTransport> whilePending, Action<ScriptedTransport> after, Func<bool?>? waits = null)
     {
         var transport = new ScriptedTransport();
         var session = new TerminalSession(transport, 80, 24);
-        long script = 0; // when Enter was last pressed before the way back
-        var folder = new TerminalFolder((_, _) => Task.FromResult<string?>(session.EnteredAt == script ? "/home/me" : "/srv/it's here"), () => session.EnteredAt, isShellInFront: _ =>
+        long before = 0; // when Enter was last pressed before the way back
+        var folder = new TerminalFolder((_, _) => Task.FromResult<string?>(session.EnteredAt == before ? "/home/me" : "/srv/it's here"), () => session.EnteredAt, doesShellWait: _ =>
         {
-            script = session.EnteredAt;
-            return Task.FromResult(shell);
+            before = session.EnteredAt;
+            return Task.FromResult(waits is null ? true : waits());
         });
         pane.Folder = folder;
         session.Start();
@@ -97,23 +98,115 @@ public sealed class RememberedFolderTests(WindowFixture app)
         Connected(window, pane, (_, _) => { }, transport => Assert.Empty(Heard(window, transport)));
     });
 
+    // What a server says to the question whether a shell waits, and whether something is typed then. Null is one that cannot tell.
     [EngineTheory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void AfterALoginScript_OnlyAShellIsTakenBack(bool shell) => app.Run(window =>
+    [InlineData(false, true, true)]
+    [InlineData(false, false, false)]
+    [InlineData(false, null, true)]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, null, false)]
+    public void OnlyAShellThatWaitsIsTakenBack(bool script, bool? waits, bool typed) => app.Run(window =>
     {
-        TimeSpan patience = WorkspaceView.ScriptPatience;
-        WorkspaceView.ScriptPatience = TimeSpan.FromSeconds(1);
-        TerminalPane pane = Restored(window, Server("cd /tmp"), "/srv/it's here");
+        TimeSpan patience = WorkspaceView.LoginPatience;
+        WorkspaceView.LoginPatience = TimeSpan.FromSeconds(1);
+        TerminalPane pane = Restored(window, Server(script ? "cd /tmp" : null), "/srv/it's here");
+        string first = script ? "cd /tmp\r" : string.Empty;
         try
         {
-            Connected(window, pane, (session, _) => session.SendLoginScript("cd /tmp\r"), transport =>
-                Assert.Equal(shell ? "cd /tmp\r cd '/srv/it'\\''s here'\r" : "cd /tmp\r", Heard(window, transport)), shell);
+            Connected(window, pane, (session, _) =>
+            {
+                if (script) session.SendAfterLogin(first);
+            }, transport => Assert.Equal(typed ? first + " cd '/srv/it'\\''s here'\r" : first, Heard(window, transport)), () => waits);
         }
         finally
         {
-            WorkspaceView.ScriptPatience = patience;
+            WorkspaceView.LoginPatience = patience;
         }
+    });
+
+    [EngineFact]
+    public void ALoginThatTakesLong_IsWaitedFor() => app.Run(window =>
+    {
+        TerminalPane pane = Restored(window, Server(), "/srv/it's here");
+        int asked = 0;
+        Connected(window, pane, (_, _) => { }, transport =>
+        {
+            Assert.Equal(" cd '/srv/it'\\''s here'\r", Heard(window, transport));
+            Assert.Equal(4, asked);
+        }, () => ++asked == 4);
+    });
+
+    // Some servers are busy for a while before the first thing they print. The time a login may take runs from there.
+    [EngineFact]
+    public void AServerThatIsSilentForLong_IsWaitedFor() => app.Run(window =>
+    {
+        TimeSpan patience = WorkspaceView.LoginPatience;
+        WorkspaceView.LoginPatience = TimeSpan.FromSeconds(0.6);
+        TerminalPane pane = Restored(window, Server(), "/srv/it's here");
+        try
+        {
+            Connected(window, pane, (_, _) =>
+            {
+                for (long end = Environment.TickCount64 + 900; Environment.TickCount64 < end; Thread.Sleep(10)) window.Settle();
+            }, transport => Assert.Equal(" cd '/srv/it'\\''s here'\r", Heard(window, transport)));
+        }
+        finally
+        {
+            WorkspaceView.LoginPatience = patience;
+        }
+    });
+
+    // A server that does not get to answer is no better than one that says no. It is not one that cannot tell.
+    // A quick server has said all it has to say before anybody had the time to listen.
+    [EngineFact]
+    public void APromptThatIsThereAtOnce_IsNotMissed() => app.Run(window =>
+    {
+        var transport = new ScriptedTransport();
+        transport.Say("me@one:~$ ");
+        var view = new TerminalView();
+        int printed = 0;
+        view.SessionStarted += session => session.Printed += () => Interlocked.Increment(ref printed);
+        ClearScreenWindowTests.WithTerminal(window, transport, view, (_, _) => window.Until(() => Volatile.Read(ref printed) > 0, "the prompt"));
+    });
+
+    [EngineTheory]
+    [InlineData(null)]
+    [InlineData(true)]
+    public void AnAnswerThatComesTooLate_DoesNotCount(bool? waits) => app.Run(window =>
+    {
+        TimeSpan patience = WorkspaceView.LoginPatience;
+        WorkspaceView.LoginPatience = TimeSpan.FromSeconds(0.6);
+        TerminalPane pane = Restored(window, Server(), "/srv/it's here");
+        try
+        {
+            Connected(window, pane, (_, _) => { }, transport => Assert.Equal(string.Empty, Heard(window, transport)), () =>
+            {
+                Thread.Sleep(700);
+                return waits;
+            });
+        }
+        finally
+        {
+            WorkspaceView.LoginPatience = patience;
+        }
+    });
+
+    // Between two lines of a login script the shell is at its prompt, and prints it. The next line may start anything.
+    [EngineFact]
+    public void AShellThatHasJustPrintedSomething_IsAskedAboutAgain() => app.Run(window =>
+    {
+        TerminalPane pane = Restored(window, Server("sleep 1\ntmux"), "/srv/it's here");
+        int asked = 0;
+        Connected(window, pane, (_, _) => { }, transport =>
+        {
+            Assert.Equal(" cd '/srv/it'\\''s here'\r", Heard(window, transport));
+            Assert.Equal(2, asked);
+        }, () =>
+        {
+            if (++asked == 1) pane.Folder!.Printed();
+            return true;
+        });
     });
 
     [Theory]
@@ -147,6 +240,57 @@ public sealed class RememberedFolderTests(WindowFixture app)
         // Of two servers one is gone: the other's folder goes with it.
         workspace.Restore(new SessionLayout { Tabs = [new TabLayout { Root = saved }] }, id => id == two.Id ? two : null);
         Assert.Equal("/var/log", ((FilesPane)workspace.Tabs[1].AllPanes.Single()).View.Remote.FirstFolder);
+    });
+
+    // What a server runs in place of a shell, what is typed after the login, and whether that ends in a shell. A program
+    // it ends in instead writes down what it is given.
+    [SshdTheory]
+    [InlineData("bash", null, true)]
+    [InlineData("sh -c 'sleep 1; exec cat > heard'", null, false)]
+    [InlineData(null, "echo one\nsleep 1\necho two", true)]
+    [InlineData(null, "sleep 1\ncat > heard", false)]
+    [InlineData(null, "echo one\nsleep 1\nexec cat > heard", false)]
+    public void OnAServer_NothingIsTypedIntoWhatALoginStarts(string? command, string? script, bool shell) => app.Run(window =>
+    {
+        string folder = Outside("readlink -f \"$(mktemp -d)\""), heard = folder + "/heard";
+        TimeSpan patience = WorkspaceView.LoginPatience;
+        WorkspaceView.LoginPatience = TimeSpan.FromSeconds(4);
+        try
+        {
+            Open(window, first =>
+            {
+                WorkspaceView workspace = window.View.Workspace;
+                Finish(window, workspace.CloseActivePaneAsync(), "the tab to close");
+                Outside($"rm -f '{heard}'");
+                workspace.Restore(new SessionLayout { Tabs = [new TabLayout { Root = new PaneLayout { HostId = first.Host.Id, Directory = folder } }] }, _ => first.Host);
+                var pane = (TerminalPane)workspace.Tabs.Single().AllPanes.Single();
+                window.Until(() => pane.View.Session is not null && pane.StartDirectory is null, "the login");
+                if (shell)
+                {
+                    window.Until(() => Screen(pane).Contains($" cd {folder}", StringComparison.Ordinal), "the way back");
+                    Do(window, pane, "echo in:$PWD:");
+                    Assert.Contains($"in:{folder}:", Screen(pane));
+                }
+                else
+                {
+                    // It may get the answer of the terminal to a shell that was still asking it something.
+                    Assert.DoesNotContain("cd", Outside($"cat '{heard}'"));
+                    Assert.DoesNotContain("cd " + folder, Screen(pane));
+                }
+            }, server => (server.RemoteCommand, server.LoginScript) = (command?.Replace("heard", heard, StringComparison.Ordinal), script?.Replace("heard", heard, StringComparison.Ordinal)));
+        }
+        finally
+        {
+            WorkspaceView.LoginPatience = patience;
+            Outside($"rm -rf '{folder}'");
+        }
+
+        string Outside(string line)
+        {
+            Task<string> said = ShellSshdIntegrationTests.OutsideAsync(line);
+            Finish(window, said, line);
+            return said.Result.Trim();
+        }
     });
 
     [SshdFact]

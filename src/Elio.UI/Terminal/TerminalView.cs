@@ -124,7 +124,7 @@ public sealed class TerminalView : Control
 
     public event Action? SessionEnded;
 
-    /// <summary>Raised after a session starts, on the UI thread.</summary>
+    /// <summary>Raised on the UI thread for a new session, before any of its output is read. Whoever listens to it misses nothing.</summary>
     public event Action<TerminalSession>? SessionStarted;
 
     /// <summary>Raised when the number of rows or columns may have changed.</summary>
@@ -701,10 +701,12 @@ public sealed class TerminalView : Control
             session.SetCursorDefaults(_appearance.CursorShape, _appearance.CursorBlink);
             _session = session;
             _typed.Reset();
-            session.Start();
             ApplySize();
             InvalidateVisual();
+
+            // A whole login can be there already, and nothing more comes until something is typed.
             SessionStarted?.Invoke(session);
+            if (_session == session) session.Start();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

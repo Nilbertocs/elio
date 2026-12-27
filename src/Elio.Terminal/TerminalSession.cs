@@ -106,7 +106,7 @@ public sealed partial class TerminalSession : IAsyncDisposable
 
     private volatile bool _typed;
 
-    /// <summary>Whether anything was typed or pasted into it yet, apart from the server's own login script.</summary>
+    /// <summary>Whether anything was typed or pasted into it yet, apart from what <see cref="SendAfterLogin"/> sends.</summary>
     public bool Typed => _typed;
 
     // Set by the engine in the middle of taking output, and raised once it has finished.
@@ -440,8 +440,8 @@ public sealed partial class TerminalSession : IAsyncDisposable
         SendTyped(ToServer(text));
     }
 
-    /// <summary>Types what a server is set to have typed after the login. That is not the user typing.</summary>
-    public void SendLoginScript(string text) => SendTyped(ToServer(text), byUser: false);
+    /// <summary>Types what a server is set to have typed after the login, its remote command or login script. That is not the user typing.</summary>
+    public void SendAfterLogin(string text) => SendTyped(ToServer(text), byUser: false);
 
     private void SendTyped(byte[] data, bool byUser = true)
     {
