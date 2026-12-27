@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- After a restart the tab that was in front is in front again. It was always the last one.
+
 ## [0.5.2] - 2026-12-27
 
 ### Added

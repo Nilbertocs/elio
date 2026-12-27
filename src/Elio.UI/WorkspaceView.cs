@@ -768,6 +768,9 @@ public sealed partial class WorkspaceView : UserControl
 
     public WorkspaceTab? CurrentTab => _current;
 
+    /// <summary>The place of the current tab in the strip, counting from zero. Zero as well when there is none.</summary>
+    internal int CurrentIndex => _current is null ? 0 : _tabs.IndexOf(_current);
+
     /// <summary>Called when a tab should move to its own window.</summary>
     public Action<WorkspaceTab>? DetachTab { get; set; }
 
@@ -1854,8 +1857,18 @@ public sealed partial class WorkspaceView : UserControl
     public void Restore(SessionLayout layout, Func<Guid, HostEntry?> findHost)
     {
         _restoring = true;
-        foreach (TabLayout saved in layout.Tabs)
-            if (Import(saved.Root, findHost) is PaneNode root) AddTab(root).Take(saved);
+        WorkspaceTab? inFront = null;
+        for (int i = 0; i < layout.Tabs.Count; i++)
+        {
+            // A tab whose server is gone does not come back, so the places are counted as they were saved.
+            if (Import(layout.Tabs[i].Root, findHost) is not PaneNode root) continue;
+
+            WorkspaceTab tab = AddTab(root);
+            tab.Take(layout.Tabs[i]);
+            if (i == layout.ActiveTab) inFront = tab;
+        }
+
+        if (inFront is not null) Select(inFront);
         _restoring = false;
         EndForgottenShells();
     }
