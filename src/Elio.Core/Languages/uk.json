@@ -408,6 +408,7 @@
   "Modified": "Змінено",
   "Mosh could not be started on the server: {0}": "Не вдалося запустити Mosh на сервері: {0}",
   "Move to new window": "Перемістити в нове вікно",
+  "Move pane to new tab": "Перемістити панель у нову вкладку",
   "Multi-line paste": "Вставлення кількох рядків",
   "Name": "Ім'я",
   "Name lookup": "Розпізнавання імені (DNS)",
