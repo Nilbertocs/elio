@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Move pane to new tab**, in the right-click menu of a terminal or a tab and in the palette, takes a pane out of a split and gives it a tab of its own. Its connection, the program in it and its scrollback stay.
+
 ## [0.5.2] - 2026-12-27
 
 ### Added
