@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On Windows, saving no longer fails when another program, such as a virus scanner or a backup, has Elio's file open for a moment. What was being saved was lost then.
 - **Tell me when the output shows** could miss a line while the computer was busy with something else.
 - An upload to an FTP server that broke off and was taken up again could leave a wrong file there and count as done, if the server was still writing down what it had of the first attempt. Elio waits for that now.
+- Sending a file with Xmodem or Ymodem over a slow line could end with "The other side cancelled the transfer." when a block was lost after another had been sent twice.
 
 ## [0.5.2] - 2026-12-27
 
