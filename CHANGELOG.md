@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Terminals and lists of files on SSH servers come back in the folder they were in, after a restart, with **Reopen closed tab** and in saved workspaces. For a terminal Elio types the `cd`, unless you began to type first.
+
 ## [0.5.2] - 2026-12-27
 
 ### Added

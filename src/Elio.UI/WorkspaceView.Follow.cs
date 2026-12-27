@@ -71,6 +71,9 @@ internal sealed class TerminalFolder(Func<string?, CancellationToken, Task<strin
         }
     }
 
+    /// <summary>Whether something was printed, and nothing more for a moment, as when a shell waits at its prompt.</summary>
+    public bool AtRest => Volatile.Read(ref _outputAt) is > 0 and long at && _clock() - at >= Rest.TotalMilliseconds;
+
     /// <summary>Something was printed. Called on whatever thread notices it.</summary>
     public void Printed()
     {
@@ -323,6 +326,81 @@ public sealed partial class WorkspaceView
         }
 
         return folder.Path;
+    }
+
+    // How long closing waits at most for the servers to say where their terminals are.
+    private static readonly TimeSpan LastFolderPatience = TimeSpan.FromSeconds(1);
+
+    // Where a list of files is, or where it is to begin once it is connected.
+    private static string? ShownIn(FilePanel panel) => panel.CurrentPath.Length > 0 ? panel.CurrentPath : panel.FirstFolder;
+
+    // Only a shell is taken back to its folder. What a server runs in place of one, or types by itself after the login, may be
+    // something else that would get the command. A folder of Windows is left out too: its shells do not agree on how to go there.
+    private static bool GoesBack(TerminalPane pane) =>
+        pane.Host.Kind == HostKind.Ssh && pane.OpenTransport is null && string.IsNullOrWhiteSpace(pane.Host.RemoteCommand) && string.IsNullOrWhiteSpace(pane.Host.LoginScript);
+
+    private static bool CanGoTo(string? path) =>
+        path is { Length: > 0 } && path[0] == '/' && !path.Any(char.IsControl) && !(path.Length > 2 && char.IsAsciiLetter(path[1]) && path[2] == ':');
+
+    /// <summary>The folder of a terminal on a server that it is to be in again when it is opened the next time.</summary>
+    private static string? FolderToKeep(TerminalPane pane) =>
+        GoesBack(pane) && (pane.StartDirectory ?? pane.Folder?.Path) is string path && CanGoTo(path) ? path : null;
+
+    /// <summary>
+    /// Takes a shell on a server to the folder it was in the last time, by typing the command for it once the prompt is there.
+    /// Not if it is there already, nor if the user was faster and has begun to type.
+    /// </summary>
+    internal static async Task GoBackAsync(TerminalPane pane, TerminalSession session)
+    {
+        if (pane.StartDirectory is not string path || pane.Folder is not { } folder || !GoesBack(pane)) return;
+
+        if (CanGoTo(path))
+        {
+            await FolderOfAsync(pane);
+            for (long end = Environment.TickCount64 + (long)FolderPatience.TotalMilliseconds; !folder.AtRest && Environment.TickCount64 < end;) await Task.Delay(50);
+        }
+
+        // Connected again meanwhile, which has a try of its own.
+        if (!ReferenceEquals(pane.Folder, folder)) return;
+
+        pane.StartDirectory = null;
+        if (!CanGoTo(path) || session.Typed || folder.Path == path) return;
+
+        // The blank in front keeps it out of the history of a shell that is set to leave such lines out.
+        session.SendText($" cd {ShellQuote.Posix(path)}\r");
+        await Task.Delay(TerminalFolder.Rest * 2);
+        await AskForFolderAsync(pane);
+    }
+
+    private static List<TerminalPane> Unsure(IEnumerable<ContentPane> panes) =>
+        panes.OfType<TerminalPane>().Where(p => GoesBack(p) && p.StartDirectory is null && p.Folder?.Due is not null).ToList();
+
+    /// <summary>Whether servers have to be asked where their terminals are before what is open now can be saved.</summary>
+    internal bool FoldersToAsk => AppServices.Settings.RestoreSessions && Unsure(_tabs.SelectMany(t => t.AllPanes)).Count > 0;
+
+    /// <summary>Asks them, all at once and for a moment at most.</summary>
+    internal Task AskForLastFoldersAsync() => FoldersToAsk ? AskForLastFoldersAsync(_tabs.SelectMany(t => t.AllPanes)) : Task.CompletedTask;
+
+    private static async Task AskForLastFoldersAsync(IEnumerable<ContentPane> panes)
+    {
+        try
+        {
+            await Task.WhenAll(Unsure(panes).Select(p => p.Folder!.AskAsync())).WaitAsync(LastFolderPatience);
+        }
+        catch (TimeoutException)
+        {
+            // What was known before has to do.
+        }
+    }
+
+    // Has a tab that was closed come back in the folders its terminals were in at the end. It is off the screen by now.
+    private async Task NoteFoldersAsync(WorkspaceTab tab, List<ContentPane> panes, TabLayout kept)
+    {
+        if (Unsure(panes).Count == 0) return;
+
+        await AskForLastFoldersAsync(panes);
+        int place = _closedTabs.IndexOf(kept);
+        if (place >= 0) _closedTabs[place] = tab.Describe(Export(tab.Root));
     }
 
     /// <summary>Whether this workspace can be seen: neither its window nor Elio is put away or locked.</summary>

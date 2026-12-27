@@ -923,8 +923,11 @@ public sealed class PaneLayout : CarriesUnknown
     /// <summary>The second server of a file pane that shows two servers side by side, in place of this computer.</summary>
     public Guid? OtherHostId { get; set; }
 
-    /// <summary>The folder a local shell was in, so it can start there again.</summary>
+    /// <summary>The folder a shell was in, or the one a server's files were shown of, so it can start there again.</summary>
     public string? Directory { get; set; }
+
+    /// <summary>The same for the second server of a file pane.</summary>
+    public string? OtherDirectory { get; set; }
 
     /// <summary>The name of a local shell that was left running, so it can be picked up again.</summary>
     public string? ShellId { get; set; }

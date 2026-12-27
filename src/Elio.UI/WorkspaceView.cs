@@ -137,7 +137,10 @@ public sealed partial class TerminalPane : ContentPane
 
     internal IReadOnlyList<string> ForwardProblems { get; set; } = [];
 
-    /// <summary>The folder a local shell should start in, when it is not the one its entry names.</summary>
+    /// <summary>
+    /// The folder a local shell should start in, when it is not the one its entry names. A shell on a server is taken
+    /// there once it is connected, and this is null from then on.
+    /// </summary>
     internal string? StartDirectory { get; set; }
 
     /// <summary>The folder the shell says it is in, once it has been seen to exist on this computer.</summary>
@@ -1578,7 +1581,8 @@ public sealed partial class WorkspaceView : UserControl
         await pane.ShutAsync();
     }
 
-    private FilesPane CreateFilesPane(HostEntry host, bool interactive = true, HostEntry? other = null, string? path = null, Task<string?>? wanted = null)
+    // The folders are where each side begins, and may be gone, which the path has to be there for.
+    private FilesPane CreateFilesPane(HostEntry host, bool interactive = true, HostEntry? other = null, string? path = null, Task<string?>? wanted = null, string? folder = null, string? otherFolder = null)
     {
         FilesView? view = null;
         void Report(string text, Uri? url) => Dispatcher.UIThread.Post(() => view?.Remote.ShowNotice(text));
@@ -1587,6 +1591,8 @@ public sealed partial class WorkspaceView : UserControl
         view = new FilesView(FilesOf(host, Report), other is null ? null : FilesOf(other, ReportOther), _dialogs, sameServer: other?.Id == host.Id);
         if (host.Kind == HostKind.Ftp) view.Remote.FirstFolder = host.Directory;
         if (other?.Kind == HostKind.Ftp) view.Local.FirstFolder = other.Directory;
+        if (folder is not null) view.Remote.FirstFolder = folder;
+        if (other is not null && otherFolder is not null) view.Local.FirstFolder = otherFolder;
         var pane = new FilesPane(host, view, other) { Owner = this };
         view.GotFocus += (_, _) => pane.Owner.MakeActive(pane);
         ListenToSides(pane);
@@ -1723,6 +1729,7 @@ public sealed partial class WorkspaceView : UserControl
         if (TmuxCloses(pane)) return;
         if (!await CanCloseAsync([pane])) return;
 
+        TabLayout? kept = null;
         if (pane.Parent is SplitNode parent)
         {
             tab.Zoomed = null;
@@ -1736,17 +1743,26 @@ public sealed partial class WorkspaceView : UserControl
         else
         {
             // The last pane takes its tab with it, which can be brought back like one closed by its own button.
-            CaptureRatios(tab.Root);
-            _closedTabs.Add(tab.Describe(Export(tab.Root)));
-            if (_closedTabs.Count > MaxClosedTabs) _closedTabs.RemoveAt(0);
+            kept = KeepClosed(tab);
             RemoveTab(tab);
         }
 
         LayoutChanged();
+        if (kept is not null) await NoteFoldersAsync(tab, [pane], kept);
         await EndKeptShellAsync(pane);
         await pane.ShutAsync();
     }
 
+
+    // Remembers a tab that is being closed, so that it can be brought back.
+    private TabLayout KeepClosed(WorkspaceTab tab)
+    {
+        CaptureRatios(tab.Root);
+        TabLayout kept = tab.Describe(Export(tab.Root));
+        _closedTabs.Add(kept);
+        if (_closedTabs.Count > MaxClosedTabs) _closedTabs.RemoveAt(0);
+        return kept;
+    }
 
     private void RemoveTab(WorkspaceTab tab)
     {
@@ -1763,12 +1779,10 @@ public sealed partial class WorkspaceView : UserControl
         List<ContentPane> panes = tab.AllPanes.ToList();
         if (!await CanCloseAsync(panes)) return;
 
-        CaptureRatios(tab.Root);
-        _closedTabs.Add(tab.Describe(Export(tab.Root)));
-        if (_closedTabs.Count > MaxClosedTabs) _closedTabs.RemoveAt(0);
-
+        TabLayout kept = KeepClosed(tab);
         RemoveTab(tab);
         LayoutChanged();
+        await NoteFoldersAsync(tab, panes, kept);
         foreach (ContentPane pane in panes)
         {
             await EndKeptShellAsync(pane);
@@ -1846,7 +1860,8 @@ public sealed partial class WorkspaceView : UserControl
     {
         SplitNode split => new PaneLayout { Horizontal = split.Orientation == Orientation.Horizontal, Ratio = split.Ratio, First = Export(split.First), Second = Export(split.Second) },
         TerminalPane { OpenTransport: not null } => new PaneLayout(),
-        ContentPane pane => new PaneLayout { HostId = pane.Host.Id, Files = pane is FilesPane, Screen = pane is RdpPane { MacScreen: true }, Desktop = pane is RdpPane { Tunneled: true, Vnc: false }, Vnc = pane is RdpPane { Tunneled: true, Vnc: true }, OtherHostId = (pane as FilesPane)?.Other?.Id, Directory = (pane as TerminalPane)?.CurrentDirectory, ShellId = (pane as TerminalPane)?.ShellId },
+        FilesPane files => new PaneLayout { HostId = files.Host.Id, Files = true, OtherHostId = files.Other?.Id, Directory = files.OtherUser is null ? ShownIn(files.View.Remote) : null, OtherDirectory = files.Other is null ? null : ShownIn(files.View.Local) },
+        ContentPane pane => new PaneLayout { HostId = pane.Host.Id, Screen = pane is RdpPane { MacScreen: true }, Desktop = pane is RdpPane { Tunneled: true, Vnc: false }, Vnc = pane is RdpPane { Tunneled: true, Vnc: true }, Directory = pane is TerminalPane terminal ? terminal.CurrentDirectory ?? FolderToKeep(terminal) : null, ShellId = (pane as TerminalPane)?.ShellId },
         _ => new PaneLayout(),
     };
 
@@ -1902,8 +1917,8 @@ public sealed partial class WorkspaceView : UserControl
 
             // Of two servers' files, one may have been deleted since. The other's then open the usual way.
             HostEntry? other = saved.OtherHostId is Guid otherId && findHost(otherId) is { } found && HasFiles(found) ? found : null;
-            return host is not null ? CreateFilesPane(host, interactive: false, other)
-                : other is not null ? CreateFilesPane(other, interactive: false)
+            return host is not null ? CreateFilesPane(host, interactive: false, other, folder: saved.Directory, otherFolder: saved.OtherDirectory)
+                : other is not null ? CreateFilesPane(other, interactive: false, folder: saved.OtherDirectory)
                 : null;
         }
 
@@ -2376,6 +2391,7 @@ public sealed partial class WorkspaceView : UserControl
         session.CommandFinished += command => Dispatcher.UIThread.Post(() => pane.Owner.OnCommandFinished(pane, command));
         if (pane.Host.Kind == HostKind.Local) session.WorkingDirectoryChanged += reported => Dispatcher.UIThread.Post(() => pane.Owner.OnDirectory(pane, reported));
         WatchFolderOf(pane, session);
+        _ = GoBackAsync(pane, session);
 
         HostEntry host = pane.Host;
 
