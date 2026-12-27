@@ -1282,6 +1282,40 @@ public sealed partial class WorkspaceView : UserControl
         LayoutChanged();
     }
 
+    /// <summary>Whether a pane shares its tab with others and can be taken out of it. Where tmux arranges the panes, it cannot.</summary>
+    internal static bool CanMoveToNewTab(ContentPane pane) =>
+        pane.Parent is SplitNode && pane is not TerminalPane { Tmux.IsClosed: false };
+
+    /// <summary>Gives the current pane a tab of its own, as <see cref="MoveToNewTab"/> does.</summary>
+    public void MoveActivePaneToNewTab()
+    {
+        if (_current is WorkspaceTab tab) MoveToNewTab(tab.Active);
+    }
+
+    /// <summary>Takes a pane out of its split and gives it a tab of its own, next to the one it was in. Nothing is disconnected.</summary>
+    internal void MoveToNewTab(ContentPane pane)
+    {
+        WorkspaceTab from = pane.Tab;
+        if (!_tabs.Contains(from) || !CanMoveToNewTab(pane) || pane.Parent is not SplitNode parent) return;
+
+        RebuildVisual(from);
+        PaneNode survivor = parent.First == pane ? parent.Second : parent.First;
+        ReplaceChild(from, parent, survivor);
+        survivor.Parent = parent.Parent;
+        pane.Parent = null;
+        from.Zoomed = null;
+        if (from.Active == pane) from.Active = FirstPane(survivor);
+
+        // Alone in its tab the pane that stays has no frame that marks it among others.
+        UpdateActiveFrame(from);
+        pane.Tab = new WorkspaceTab { Root = pane, Active = pane };
+
+        // Pinned tabs stay together at the front, and the new one is not pinned.
+        _tabs.Insert(Math.Max(_tabs.IndexOf(from) + 1, _tabs.Count(t => t.Pinned)), pane.Tab);
+        Select(pane.Tab);
+        LayoutChanged();
+    }
+
     /// <summary>Goes back to the tab that was in front before this one.</summary>
     public void SelectPreviousTab()
     {
@@ -2335,8 +2369,11 @@ public sealed partial class WorkspaceView : UserControl
         }
         if (host.Kind == HostKind.Ssh) menu.Add(MenuItemFor(L.T("Show how the server is doing / stop"), () => pane.Owner.ToggleServerStatus()));
         if (host.Kind is HostKind.Ssh or HostKind.Telnet) menu.Add(MenuItemFor(L.T("Diagnose connection"), () => _ = pane.Owner.DiagnoseAsync(pane.Host)));
+        MenuItem toNewTab = MenuItemFor(L.T("Move pane to new tab"), () => pane.Owner.MoveToNewTab(pane));
+        menu.Add(toNewTab);
         menu.Add(MenuItemFor(L.T("Close pane"), () => _ = pane.Owner.ClosePaneAsync(pane.Tab, pane)));
         pane.View.ContextMenu = new ContextMenu { ItemsSource = menu };
+        pane.View.ContextMenu.Opening += (_, _) => toNewTab.IsVisible = CanMoveToNewTab(pane);
 
         UpdateBar(pane);
         _ = ConnectAsync(pane, interactive);
@@ -3271,6 +3308,8 @@ public sealed partial class WorkspaceView : UserControl
         beside.Click += (_, _) => MergeTabs(tab, _current!, Orientation.Horizontal);
         var below = new MenuItem { Header = L.T("Show below the current tab"), IsEnabled = elsewhere };
         below.Click += (_, _) => MergeTabs(tab, _current!, Orientation.Vertical);
+        var paneToTab = new MenuItem { Header = L.T("Move pane to new tab"), Tag = "tab-pane-out" };
+        paneToTab.Click += (_, _) => MoveToNewTab(tab.Active);
         var renameItem = new MenuItem { Header = L.T("Rename tab") };
         renameItem.Click += async (_, _) => await RenameTabAsync(tab);
         var closeOthers = new MenuItem { Header = L.T("Close other tabs"), IsEnabled = _tabs.Count > 1 };
@@ -3288,9 +3327,10 @@ public sealed partial class WorkspaceView : UserControl
             Select(tab);
             _ = TypeClipboardAsync();
         };
-        var menu = new ContextMenu { ItemsSource = new[] { renameItem, colorItem, pinItem, desktopItem, attentionItem, typeItem, beside, below, moveToWindow, reopen, closeOthers, closeItem } };
+        var menu = new ContextMenu { ItemsSource = new[] { renameItem, colorItem, pinItem, desktopItem, attentionItem, typeItem, beside, below, paneToTab, moveToWindow, reopen, closeOthers, closeItem } };
         menu.Opening += (_, _) =>
         {
+            paneToTab.IsVisible = CanMoveToNewTab(tab.Active);
             desktopItem.IsVisible = tab.Active is RdpPane { HasSettings: true };
             attentionItem.IsVisible = tab.Active is RdpPane { MacScreen: false, View.IsAttached: true };
             typeItem.IsVisible = tab.Active is RdpPane { View.IsAttached: true };

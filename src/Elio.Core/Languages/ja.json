@@ -408,6 +408,7 @@
   "Modified": "更新日時",
   "Mosh could not be started on the server: {0}": "サーバーで Mosh を起動できませんでした: {0}",
   "Move to new window": "新しいウィンドウに移動",
+  "Move pane to new tab": "ペインを新しいタブに移動",
   "Multi-line paste": "複数行の貼り付け",
   "Name": "名前",
   "Name lookup": "名前解決",
