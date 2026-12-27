@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.
+- An upload to an FTP server that broke off and was taken up again could leave a wrong file there and count as done, if the server was still writing down what it had of the first attempt. Elio waits for that now.
 
 ## [0.5.2] - 2026-12-27
 
