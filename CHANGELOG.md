@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.
+- Closing a terminal on Windows could end a script in PowerShell or `cmd` without asking. It happened while the script waited for a slow file or network folder, or for the terminal to take its output.
 
 ## [0.5.2] - 2026-12-27
 
