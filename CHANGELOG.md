@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When a shell or connection in the terminal you type in ends, Enter presses **Reopen** or **Reconnect**. It took the mouse before.
 - The right-click menu of a server has only the usual way to the screen of its system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. The rest is under **More**, VNC among them, and a Mac no longer has Remote Desktop at all. Elio learns the system the first time you connect. VNC stays in the menu itself where you have saved its password.
 
+### Fixed
+
+- Ctrl+C, Ctrl+Z and Ctrl+\ did nothing to a program in a local shell on a Mac, and what ran there went on after its tab was closed.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added
