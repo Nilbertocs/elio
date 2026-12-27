@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.
+- When a VNC server stopped taking what was typed, the desktop could close as if the server had ended it. It says that the server stopped answering now.
 
 ## [0.5.2] - 2026-12-27
 
