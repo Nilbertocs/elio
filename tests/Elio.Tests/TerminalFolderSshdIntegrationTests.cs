@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using Elio.Connections;
 using static Elio.Tests.ShellSshdIntegrationTests;
 
@@ -154,9 +156,13 @@ public sealed class TerminalFolderSshdIntegrationTests
         await OutsideAsync($"mkdir -p {folder}/.config/fish; mkfifo {folder}/pipe; cat > {folder}/{profile} <<'EOF'\n{lines}\nEOF");
         await DoAsync(terminal, "true");
         await TypeAsync($"exec env HOME={folder} ENV={folder}/.profile {shell}\r");
+
+        // fish asks the terminal what it is, and waits for the answer before it shows its prompt.
+        var heard = new StringBuilder();
+        Task listening = ListenAsync();
         for (int i = 0; i < steps.Length; i++)
         {
-            await UntilHeardAsync(terminal, "step-" + i);
+            await UntilSaidAsync("step-" + i);
             await Task.Delay(200);
             Assert.False(await WaitsAsync(), steps[i]);
             if (steps[i].Contains("cat", StringComparison.Ordinal)) await OutsideAsync($"echo > {folder}/pipe");
@@ -166,15 +172,40 @@ public sealed class TerminalFolderSshdIntegrationTests
         await UntilWaitsAsync();
         // Some of them sleep themselves, without another program in front.
         await TypeAsync("echo re\"\"ady; sleep 100\r");
-        await UntilHeardAsync(terminal, "ready");
+        await UntilSaidAsync("ready");
         Assert.False(await WaitsAsync(), "a command");
         await TypeAsync("\u0003");
         await UntilWaitsAsync();
 
+        string Heard()
+        {
+            lock (heard) return heard.ToString();
+        }
+
+        async Task ListenAsync()
+        {
+            byte[] buffer = new byte[4096];
+            int answered = 0;
+            while (await terminal.ReadAsync(buffer, CancellationToken.None) is > 0 and int count)
+            {
+                lock (heard) heard.Append(Encoding.UTF8.GetString(buffer, 0, count));
+                for (int asked = Regex.Count(Heard(), @"\u001b\[0?c"); answered < asked; answered++) await TypeAsync("\u001b[?62;22c");
+            }
+        }
+
+        async Task UntilSaidAsync(string wanted)
+        {
+            for (int i = 0; i < 400 && !Heard().Contains(wanted, StringComparison.Ordinal); i++) await Task.Delay(50);
+            Assert.True(Heard().Contains(wanted, StringComparison.Ordinal), $"Waited in vain for {wanted}, heard: {Heard()} {listening.Exception}");
+        }
+
         async Task UntilWaitsAsync()
         {
             for (int i = 0; i < 100 && await WaitsAsync() != true; i++) await Task.Delay(50);
-            Assert.True(await WaitsAsync(), "the prompt");
+            if (await WaitsAsync() == true) return;
+
+            string state = await OutsideAsync($"for p in $(pgrep {program}); do cat /proc/$p/stat; tr '\\0' ' ' < /proc/$p/cmdline; stty -a < /proc/$p/fd/0; done 2>&1; true");
+            Assert.Fail($"No prompt, heard: {JsonSerializer.Serialize(Heard())}\n{state}");
         }
     });
 
