@@ -396,6 +396,9 @@ public sealed class FilePanel : UserControl
     /// <summary>The user wants these copied to the other side.</summary>
     public event Action<IReadOnlyList<FileRow>>? TransferRequested;
 
+    /// <summary>The user wants to move the selected rows to the other side.</summary>
+    public event Action<IReadOnlyList<FileRow>>? MoveRequested;
+
     /// <summary>The user wants to edit a file in another program on this computer.</summary>
     public event Action<FileRow>? EditRequested;
 
@@ -600,6 +603,7 @@ public sealed class FilePanel : UserControl
         }
 
         MenuItem transfer = Item(_transferLabel ?? (Source.IsRemote ? L.T("Download") : L.T("Upload")), () => RequestTransfer(Chosen()));
+        MenuItem move = Item(L.T("Move to the other side"), RequestMove);
         MenuItem preview = Item(L.T("Preview"), RequestPreview);
         MenuItem edit = Item(L.T("Edit"), RequestEdit);
 
@@ -628,7 +632,7 @@ public sealed class FilePanel : UserControl
         MenuItem refresh = Item(L.T("Refresh"), () => _ = RefreshAsync());
         MenuItem otherUser = Item(L.T("Open as another user..."), () => OtherUserRequested?.Invoke());
 
-        var items = new List<Control> { transfer, preview, edit };
+        var items = new List<Control> { transfer, move, preview, edit };
         if (external is not null) items.Add(external);
         items.Add(new Separator());
         items.AddRange([newFile, newFolder, copy, cut, paste, duplicate, rename]);
@@ -646,7 +650,7 @@ public sealed class FilePanel : UserControl
             bool real = any && Chosen().Count > 0;
             bool oneFile = rows.Count == 1 && !rows[0].IsDirectory;
 
-            transfer.IsEnabled = real;
+            transfer.IsEnabled = move.IsEnabled = real;
             preview.IsEnabled = any;
             edit.IsEnabled = oneFile;
             if (external is not null) (external.IsEnabled, external.IsVisible) = (oneFile, EditRequested is not null);
@@ -686,7 +690,13 @@ public sealed class FilePanel : UserControl
         if (rows.Count > 0) TransferRequested?.Invoke(rows);
     }
 
-    private void ShowError(string message)
+    private void RequestMove()
+    {
+        IReadOnlyList<FileRow> rows = Chosen();
+        if (rows.Count > 0) MoveRequested?.Invoke(rows);
+    }
+
+    internal void ShowError(string message)
     {
         _status.Foreground = ElioColors.Danger;
         _status.Text = message;
@@ -1078,6 +1088,9 @@ public sealed class FilePanel : UserControl
             case Key.F4:
                 RequestEdit();
                 break;
+            case Key.F6:
+                RequestMove();
+                break;
             case Key.F7:
                 _ = NewFolderAsync();
                 break;
@@ -1379,7 +1392,7 @@ public sealed class FilePanel : UserControl
         new ContextMenu { ItemsSource = items }.Open(_foldersButton);
     }
 
-    private static string What(IReadOnlyList<FileRow> rows) => rows.Count == 1 ? $"\"{rows[0].Name}\"" : L.T("{0} items", rows.Count);
+    internal static string What(IReadOnlyList<FileRow> rows) => rows.Count == 1 ? $"\"{rows[0].Name}\"" : L.T("{0} items", rows.Count);
 
     private void CopySelected() => PutAside(cut: false);
 

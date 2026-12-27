@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- More keys in the list of files: `F3` previews, `F8` deletes and `Ctrl+R` refreshes. With **F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)** in Settings, `F5` copies what is selected.
+- More keys in the list of files: `F3` previews, `F6` moves to the other side, `F8` deletes and `Ctrl+R` refreshes. With **F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)** in Settings, `F5` copies what is selected.
 
 ### Changed
 
