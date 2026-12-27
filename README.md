@@ -224,8 +224,8 @@ A computer's desktop opens in a pane, next to your terminals: split it, keep it 
 | --- | --- | --- |
 | Windows | **Open remote desktop** | Remote Desktop turned on under Settings > System > Remote Desktop. Windows Home does not have it. |
 | Linux | **Open remote desktop** | [xrdp](https://github.com/neutrinolabs/xrdp) and a desktop such as GNOME or Xfce. |
-| Mac | **Open Mac screen** | macOS 13 or newer, someone logged in on its screen, and once, your permission there. |
-| Any, with a VNC server | **Open VNC desktop…** | A VNC server such as TigerVNC or x11vnc, and its port: 5900 plus the number of the display. |
+| Mac | **Open Mac screen** | macOS 13 or newer, and once, your permission there. For its [login window](#a-macs-login-window), a one-time setup. |
+| Any, with a VNC server | **More**, **Open VNC desktop…** | A VNC server such as TigerVNC or x11vnc, and its port: 5900 plus the number of the display. |
 
 - **Only what fits.** Once you have connected to a server, Elio knows which system it runs, and its right-click menu has the usual way to the screen of that system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. Other ways are under **More**, VNC among them. Once you have saved a VNC password for a server, VNC is in the menu itself.
 - **The login** is that of the computer itself, asked for the first time and kept in the vault. **Open remote desktop as…** shows it again, with the port, to sign in as someone else.
