@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Default local shell** in Settings: which shell the terminal button, **Local shell** on the first page and Ctrl+Shift+L open. It can be one that Elio found or one that you added.
+- **Open Mac screen** works on a Mac where nobody is logged in: it shows the login window, and the desktop once you have logged in. Elio offers to set this up the first time, which needs the password of an administrator of the Mac. It used to say that somebody has to be logged in on the Mac's screen.
+- The release workflow also makes the bundle for Google Play. It keeps it in a draft release, which only the maintainers see.
+
+### Changed
+
+- The right-click menu of a server has only the usual way to the screen of its system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. The rest is under **More**, VNC among them, and a Mac no longer has Remote Desktop at all. Elio learns the system the first time you connect. VNC stays in the menu itself where you have saved its password.
 
 ## [0.5.1] - 2026-12-26
 
