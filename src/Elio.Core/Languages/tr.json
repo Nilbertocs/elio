@@ -845,6 +845,7 @@
   "More": "Daha fazla",
   "Moving": "Taşınıyor",
   "Moving...": "Taşınıyor...",
+  "{0} moved to {1}.": "{0} şuraya taşındı: {1}",
   "New file": "Yeni dosya",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Yeni ad: {name} eski ad, {n} sayı, {ext} uzantıdır",
   "Next file": "Sonraki dosya",

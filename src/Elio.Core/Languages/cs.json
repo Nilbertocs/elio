@@ -845,6 +845,7 @@
   "More": "Více",
   "Moving": "Přesouvání",
   "Moving...": "Přesouvání...",
+  "{0} moved to {1}.": "{0} přesunuto do {1}.",
   "New file": "Nový soubor",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Nový název: {name} je původní název, {n} číslo, {ext} přípona",
   "Next file": "Další soubor",

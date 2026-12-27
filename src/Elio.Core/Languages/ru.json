@@ -845,6 +845,7 @@
   "More": "Ещё",
   "Moving": "Перемещение",
   "Moving...": "Перемещение...",
+  "{0} moved to {1}.": "Перемещено: {0} в {1}.",
   "New file": "Новый файл",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Новое имя: {name} — старое имя, {n} — номер, {ext} — расширение",
   "Next file": "Следующий файл",

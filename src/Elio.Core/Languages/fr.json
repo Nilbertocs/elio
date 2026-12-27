@@ -845,6 +845,7 @@
   "More": "Plus",
   "Moving": "Déplacement",
   "Moving...": "Déplacement en cours...",
+  "{0} moved to {1}.": "{0} : déplacé vers {1}.",
   "New file": "Nouveau fichier",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Nouveau nom : {name} est l'ancien nom, {n} le numéro, {ext} l'extension",
   "Next file": "Fichier suivant",

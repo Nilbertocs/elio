@@ -845,6 +845,7 @@
   "More": "మరిన్ని",
   "Moving": "తరలిస్తోంది",
   "Moving...": "తరలిస్తోంది...",
+  "{0} moved to {1}.": "{0} ఇక్కడికి తరలించబడింది: {1}",
   "New file": "కొత్త ఫైల్",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "కొత్త పేరు: {name} పాత పేరు, {n} సంఖ్య, {ext} ఎక్స్‌టెన్షన్",
   "Next file": "తదుపరి ఫైల్",

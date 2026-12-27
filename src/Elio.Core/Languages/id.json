@@ -845,6 +845,7 @@
   "More": "Lainnya",
   "Moving": "Memindahkan",
   "Moving...": "Memindahkan...",
+  "{0} moved to {1}.": "{0} dipindahkan ke {1}.",
   "New file": "File baru",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Nama baru: {name} adalah nama lama, {n} nomor urut, {ext} ekstensi",
   "Next file": "File berikutnya",

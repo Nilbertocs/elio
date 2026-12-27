@@ -845,6 +845,7 @@
   "More": "更多",
   "Moving": "正在移动",
   "Moving...": "正在移动...",
+  "{0} moved to {1}.": "已将 {0} 移动到 {1}。",
   "New file": "新建文件",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "新名称：{name} 为原名称，{n} 为序号，{ext} 为扩展名",
   "Next file": "下一个文件",

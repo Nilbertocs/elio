@@ -845,6 +845,7 @@
   "More": "अधिक",
   "Moving": "ले जाया जा रहा है",
   "Moving...": "ले जाया जा रहा है...",
+  "{0} moved to {1}.": "{0} को यहाँ ले जाया गया: {1}",
   "New file": "नई फ़ाइल",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "नया नाम: {name} पुराना नाम है, {n} क्रमांक है, {ext} एक्सटेंशन है",
   "Next file": "अगली फ़ाइल",
