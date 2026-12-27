@@ -6,17 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-27
+
 ### Added
 
-- **Close a terminal when its shell ends, for example with exit or Ctrl+D** in Settings. It is off unless you turn it on. A connection that broke stays, and so does a shell that ended as soon as it began.
-- **Default local shell** in Settings: which shell the terminal button, **Local shell** on the first page and Ctrl+Shift+L open. It can be one that Elio found or one that you added.
 - **Open Mac screen** works on a Mac where nobody is logged in: it shows the login window, and the desktop once you have logged in. Elio offers to set this up the first time, which needs the password of an administrator of the Mac. It used to say that somebody has to be logged in on the Mac's screen.
+- **Default local shell** in Settings: which shell the terminal button, **Local shell** on the first page and Ctrl+Shift+L open. It can be one that Elio found or one that you added.
+- **Close a terminal when its shell ends, for example with exit or Ctrl+D** in Settings. It is off unless you turn it on. A connection that broke stays, and so does a shell that ended as soon as it began.
 - The release workflow also makes the bundle for Google Play. It keeps it in a draft release, which only the maintainers see.
 
 ### Changed
 
-- When a shell or connection in the terminal you type in ends, Enter presses **Reopen** or **Reconnect**. It took the mouse before.
 - The right-click menu of a server has only the usual way to the screen of its system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. The rest is under **More**, VNC among them, and a Mac no longer has Remote Desktop at all. Elio learns the system the first time you connect. VNC stays in the menu itself where you have saved its password.
+- When a shell or connection in the terminal you type in ends, Enter presses **Reopen** or **Reconnect**. It took the mouse before.
 
 ### Fixed
 
@@ -419,7 +421,8 @@ The first release: a terminal and SSH client for Windows, macOS, Linux, iOS and 
 - Localtonet devices in the sidebar, reached without opening a port.
 - An MCP server (`elio --mcp`) for AI tools, plugins, 20 languages, keyboard shortcuts that can be changed, and a layout for phones with an app lock.
 
-[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/localtonet/elio/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/localtonet/elio/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/localtonet/elio/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/localtonet/elio/compare/v0.3.0...v0.4.0
