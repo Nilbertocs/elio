@@ -69,6 +69,9 @@ public sealed class FilesView : UserControl
 
     // Downloads that go to this computer's side of another file pane, and which panel that is.
     private readonly Dictionary<TransferJob, FilePanel> _elsewhere = [];
+
+    // Jobs whose originals go once everything has arrived, with the side they are on.
+    private readonly Dictionary<TransferJob, (FilePanel Side, IReadOnlyList<FileRow> Rows)> _moves = [];
     private readonly Border _overlay = new() { Background = ElioColors.Elevated, IsVisible = false, Tag = "files-overlay" };
     private readonly string _serverName;
     private readonly string? _otherName;
@@ -165,6 +168,7 @@ public sealed class FilesView : UserControl
         foreach (FilePanel panel in new[] { Local, Remote })
         {
             FilePanel side = panel;
+            side.MoveRequested += rows => _ = MoveAcrossAsync(side, rows);
             side.PreviewRequested += row => _ = PreviewAsync(side, row);
             side.EditorRequested += row => _ = OpenEditorAsync(side, row);
             side.CompareMenuRequested += ShowCompareMenu;
@@ -343,6 +347,54 @@ public sealed class FilesView : UserControl
         else if (folder.Length > 0) Queue.Upload(rows.Select(r => r.Path).ToList(), folder, on);
     }
 
+    private async Task MoveAcrossAsync(FilePanel side, IReadOnlyList<FileRow> rows)
+    {
+        string target = (side == Local ? Remote : Local).CurrentPath;
+        if (target.Length == 0) return;
+
+        if (!await _dialogs.ConfirmAsync(
+            L.T("Move to the other side"),
+            L.T("{0} will be moved to {1}. What is here is deleted once everything has arrived.", FilePanel.What(rows), target),
+            L.T("Move"),
+            enterAgrees: true))
+        {
+            return;
+        }
+
+        TransferJob job = !side.Source.IsRemote ? Queue.Upload(rows.Select(r => r.Path).ToList(), target, toMove: true)
+            : BetweenServers ? Queue.Copy(rows.Select(r => r.Remote!).ToList(), target, side == Remote ? TransferServer.First : TransferServer.Second, toMove: true)
+            : Queue.Download(rows.Select(r => r.Remote!).ToList(), target, toMove: true);
+        _moves[job] = (side, rows);
+        FinishMoves();
+    }
+
+    // One that did not get everything across keeps the originals. It can be tried again, and is looked at once more then.
+    private void FinishMoves()
+    {
+        IReadOnlyList<TransferJob> jobs = Queue.Jobs;
+        foreach (TransferJob job in _moves.Keys.Where(j => j.State == TransferState.Completed || !jobs.Contains(j)).ToList())
+        {
+            _moves.Remove(job, out var move);
+            if (job.State == TransferState.Completed) _ = RemoveOriginalsAsync(job, move.Side, move.Rows);
+        }
+    }
+
+    private async Task RemoveOriginalsAsync(TransferJob job, FilePanel side, IReadOnlyList<FileRow> rows)
+    {
+        string? why;
+        try
+        {
+            why = await MovedFiles.RemoveOriginalsAsync(job, rows, side.Source, (side == Local ? Remote : Local).Source, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            why = ErrorText.Of(ex);
+        }
+
+        await side.RefreshAsync(searchSubfolders: false);
+        if (why is not null) side.ShowError(why);
+    }
+
     private FilePanel PanelOf(TransferServer server) => server == TransferServer.First ? Remote : Local;
 
     private Task<(ConflictChoice Choice, bool ForAll)> ResolveConflictAsync(TransferJob job, string path) =>
@@ -350,6 +402,7 @@ public sealed class FilesView : UserControl
 
     private void RefreshFinishedTargets()
     {
+        FinishMoves();
         foreach (TransferJob job in Queue.Jobs.Where(j => j.IsFinished && _refreshed.Add(j)))
         {
             FilePanel target = _elsewhere.Remove(job, out FilePanel? other) ? other : job.Kind == TransferKind.Download ? Local : PanelOf(job.TargetServer);

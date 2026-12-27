@@ -726,6 +726,9 @@ public sealed class AppSettings : IVersionedFile
     /// <summary>Whether the file lists leave out hidden files and folders: names that start with a dot, and files marked hidden on Windows.</summary>
     public bool HideHiddenFiles { get; set; }
 
+    /// <summary>F5 copies what is chosen in a list of files to the other side, as in Norton Commander, and does not refresh the list.</summary>
+    public bool CopyFilesWithF5 { get; set; }
+
     /// <summary>
     /// Whether the list of a server's files goes where the terminal beside it goes. Off unless turned on, because a
     /// server whose shell does not say which folder it is in is then asked, by running a command nobody typed.
