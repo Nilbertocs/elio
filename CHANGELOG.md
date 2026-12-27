@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- More keys in the list of files: `F3` previews, `F6` moves to the other side, `F8` deletes and `Ctrl+R` refreshes. With **F5 copies files to the other side, as in Norton Commander (Ctrl+R refreshes)** in Settings, `F5` copies what is selected.
+- Files can be dragged onto a folder in a list of files. From the same list they are moved into it. From the other side, or from another program, they are copied into it, where they used to go into the folder shown.
+- Terminals and lists of files on SSH servers come back in the folder they were in, after a restart, with **Reopen closed tab** and in saved workspaces. For a terminal Elio types the `cd`, unless you began to type first.
+- **Move pane to new tab**, in the right-click menu of a terminal or a tab and in the palette, takes a pane out of a split and gives it a tab of its own. Its connection, the program in it and its scrollback stay.
+
+### Changed
+
+- When files are to be deleted, Enter answers the question. The mouse was needed before.
+
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.

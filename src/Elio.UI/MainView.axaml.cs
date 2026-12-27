@@ -598,6 +598,7 @@ public partial class MainView : UserControl
             new(L.T("Compare folders"), L.T("Pane"), Workspace.CompareFilesInActive),
             new(L.T("Synchronise folders…"), L.T("Pane"), Workspace.SynchroniseFilesInActive),
             new(L.T("Zoom pane in / out"), L.T("Pane"), Workspace.ToggleZoom),
+            new(L.T("Move pane to new tab"), L.T("Pane"), Workspace.MoveActivePaneToNewTab),
             new(L.T("Clear screen and history"), L.T("Pane"), Workspace.ClearActive),
             new(L.T("Reopen closed tab"), L.T("Pane"), Workspace.ReopenClosedTab),
             new(L.T("Last used tab"), L.T("Pane"), Workspace.SelectPreviousTab),

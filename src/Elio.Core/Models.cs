@@ -726,6 +726,9 @@ public sealed class AppSettings : IVersionedFile
     /// <summary>Whether the file lists leave out hidden files and folders: names that start with a dot, and files marked hidden on Windows.</summary>
     public bool HideHiddenFiles { get; set; }
 
+    /// <summary>F5 copies what is chosen in a list of files to the other side, as in Norton Commander, and does not refresh the list.</summary>
+    public bool CopyFilesWithF5 { get; set; }
+
     /// <summary>
     /// Whether the list of a server's files goes where the terminal beside it goes. Off unless turned on, because a
     /// server whose shell does not say which folder it is in is then asked, by running a command nobody typed.
@@ -923,8 +926,11 @@ public sealed class PaneLayout : CarriesUnknown
     /// <summary>The second server of a file pane that shows two servers side by side, in place of this computer.</summary>
     public Guid? OtherHostId { get; set; }
 
-    /// <summary>The folder a local shell was in, so it can start there again.</summary>
+    /// <summary>The folder a shell was in, or the one a server's files were shown of, so it can start there again.</summary>
     public string? Directory { get; set; }
+
+    /// <summary>The same for the second server of a file pane.</summary>
+    public string? OtherDirectory { get; set; }
 
     /// <summary>The name of a local shell that was left running, so it can be picked up again.</summary>
     public string? ShellId { get; set; }

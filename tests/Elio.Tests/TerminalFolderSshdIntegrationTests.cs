@@ -95,6 +95,33 @@ public sealed class TerminalFolderSshdIntegrationTests
     });
 
     [SshdFact]
+    public async Task OnlyAShellThatWaitsForCommands_IsToldFromOtherPrograms()
+    {
+        await using SshTransport terminal = await TerminalAsync();
+        Task<bool> ShellAsync() => terminal.Files.IsShellInFrontAsync(CancellationToken.None).WaitAsync(Patience);
+        await DoAsync(terminal, "true");
+        Assert.True(await ShellAsync());
+
+        // A program, a script, and a command given to a shell. What is typed would go to each of them.
+        foreach (string program in new[] { "cat", "bash /dev/fd/3 3<<<'echo rea\"\"dy; read x'", "bash -c 'echo rea\"\"dy; read x; true'" })
+        {
+            await terminal.WriteAsync(Encoding.UTF8.GetBytes((program == "cat" ? "echo rea\"\"dy; cat" : program) + "\r"), CancellationToken.None);
+            await UntilHeardAsync(terminal, "ready");
+            for (int i = 0; i < 20 && await ShellAsync(); i++) await Task.Delay(50);
+            Assert.False(await ShellAsync(), program);
+            await terminal.WriteAsync("\u0003"u8.ToArray(), CancellationToken.None);
+
+            // What is typed before the program is gone goes with it.
+            for (int i = 0; i < 100 && !await ShellAsync(); i++) await Task.Delay(50);
+            Assert.True(await ShellAsync(), "after " + program);
+        }
+
+        await terminal.WriteAsync("exec bash -i\r"u8.ToArray(), CancellationToken.None);
+        await DoAsync(terminal, "true");
+        Assert.True(await ShellAsync());
+    }
+
+    [SshdFact]
     public Task InsideTmux_TheShellThatIsShownCounts() => InOwnFolderAsync(async folder =>
     {
         // Not every server these run against has it.

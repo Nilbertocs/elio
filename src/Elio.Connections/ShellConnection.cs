@@ -472,6 +472,17 @@ public sealed class ShellConnection : IDisposable
         return path is { Length: <= MostPathLength } && path[0] == '/' && !path.Any(char.IsControl) ? path : null;
     }
 
+    /// <summary>
+    /// Whether a shell waits for commands in the terminal whose connection this works over. False too where the server
+    /// cannot tell, as with <see cref="FolderOfTerminalAsync"/>.
+    /// </summary>
+    public async Task<bool> IsShellInFrontAsync(CancellationToken cancellation)
+    {
+        await OpenAsync(cancellation).ConfigureAwait(false);
+        Ran ran = await RunAsync(ShellScripts.ShellInFront, [], MostAnswerBytes, cancellation).ConfigureAwait(false);
+        return ran is { Started: true, ExitCode: 0 };
+    }
+
     /// <summary>Makes an empty file. Fails if the name is taken.</summary>
     public Task CreateFileAsync(string path, CancellationToken cancellation) =>
         DoAsync(ShellScripts.MakeFile, [ShellPath.CheckedBelowRoot(path)], cancellation);
