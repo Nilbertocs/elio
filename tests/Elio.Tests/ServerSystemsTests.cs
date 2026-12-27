@@ -94,29 +94,41 @@ public sealed class ServerSystemsTests : IDisposable
                 // Learned while the list is already there, as it is when the server is connected to.
                 ServerSystems.Shared.Learn(host, system, AppServices.Library.Hosts);
                 bool mac = system == ServerSystem.Mac;
-                string[] offered = Offered();
+                (string[] offered, string[] more) = Offered();
                 Assert.Equal(!mac, offered.Contains(L.T("Open remote desktop")));
-                Assert.Equal(!mac, offered.Contains(L.T("Open remote desktop as…")));
-                Assert.Equal(!mac && OperatingSystem.IsWindows(), offered.Contains(L.T("Open with Windows Remote Desktop")));
+                Assert.Equal(!mac, more.Contains(L.T("Open remote desktop as…")));
+                Assert.Equal(!mac && OperatingSystem.IsWindows(), more.Contains(L.T("Open with Windows Remote Desktop")));
                 Assert.Equal(WorkspaceView.MacScreenAvailable && (mac || system == ServerSystem.Unknown), offered.Contains(L.T("Open Mac screen")));
-                Assert.Equal(!mac || !WorkspaceView.MacScreenAvailable, offered.Contains(L.T("Open VNC desktop…")));
+                // Always there, and in the menu itself where nothing else is.
+                bool alone = mac && !WorkspaceView.MacScreenAvailable;
+                Assert.Equal(alone, offered.Contains(L.T("Open VNC desktop…")));
+                Assert.Equal(!alone, more.Contains(L.T("Open VNC desktop…")));
+                Assert.Equal(!alone, offered.Contains(L.T("More")));
+
+                // Its password is kept, so it has been used.
+                AppServices.Vault.Set(DesktopLogin.VncSecretId(host.Id), "secret");
+                (offered, more) = Offered();
+                Assert.Contains(L.T("Open VNC desktop…"), offered);
+                Assert.DoesNotContain(L.T("Open VNC desktop…"), more);
                 Assert.Contains(L.T("Open files"), offered);
             }
             finally
             {
                 RdpSupport.Connector = before;
+                AppServices.Vault.Remove(DesktopLogin.VncSecretId(host.Id));
                 AppServices.Library.Hosts.Remove(host);
                 AppServices.SaveLibrary();
                 window.Settle();
             }
 
-            string[] Offered()
+            (string[] InTheMenu, string[] UnderMore) Offered()
             {
                 Border row = window.Find<Border>(host.Id, window.View.HostList);
                 window.Click(row, MouseButton.Right);
-                string[] entries = [.. row.ContextMenu!.Items.OfType<MenuItem>().Where(item => item.IsVisible).Select(item => (string)item.Header!)];
+                MenuItem[] entries = [.. row.ContextMenu!.Items.OfType<MenuItem>().Where(item => item.IsVisible)];
+                string[] more = [.. entries.Where(item => (string)item.Header! == L.T("More")).SelectMany(item => item.Items.OfType<MenuItem>()).Select(item => (string)item.Header!)];
                 window.Press(PhysicalKey.Escape);
-                return entries;
+                return ([.. entries.Select(item => (string)item.Header!)], more);
             }
         });
     }

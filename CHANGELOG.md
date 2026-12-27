@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The right-click menu of a server shows only the ways to its screen that fit its system: a Mac no longer has Remote Desktop and VNC there, and other systems no longer have **Open Mac screen**. Elio learns the system the first time you connect. VNC stays on a Mac where you have used it.
+- The right-click menu of a server has only the usual way to the screen of its system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. The rest is under **More**, VNC among them, and a Mac no longer has Remote Desktop at all. Elio learns the system the first time you connect. VNC stays in the menu itself where you have saved its password.
 
 ## [0.5.1] - 2026-12-26
 
