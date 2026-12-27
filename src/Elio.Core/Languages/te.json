@@ -508,6 +508,7 @@
   "Reset text size": "టెక్స్ట్ పరిమాణాన్ని రీసెట్ చేయి",
   "Restore defaults": "డిఫాల్ట్‌లను పునరుద్ధరించు",
   "Restore tabs at startup": "ప్రారంభంలో ట్యాబ్‌లను పునరుద్ధరించు",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "షెల్ ముగిసినప్పుడు టెర్మినల్‌ను మూసివేయి, ఉదాహరణకు exit లేదా Ctrl+D తో",
   "Resume": "తిరిగి ప్రారంభించు",
   "Retry": "మళ్లీ ప్రయత్నించు",
   "Run": "అమలు చేయి",

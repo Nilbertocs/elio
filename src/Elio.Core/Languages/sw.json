@@ -508,6 +508,7 @@
   "Reset text size": "Weka upya ukubwa wa maandishi",
   "Restore defaults": "Rejesha chaguomsingi",
   "Restore tabs at startup": "Rejesha vichupo wakati wa kuanza",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Funga terminali shell yake inapoisha, kwa mfano kwa exit au Ctrl+D",
   "Resume": "Endelea tena",
   "Retry": "Jaribu tena",
   "Run": "Endesha",

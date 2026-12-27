@@ -508,6 +508,7 @@
   "Reset text size": "文字サイズをリセット",
   "Restore defaults": "既定値に戻す",
   "Restore tabs at startup": "起動時にタブを復元する",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "シェルが終了したらターミナルを閉じる (exit や Ctrl+D など)",
   "Resume": "再開",
   "Retry": "再試行",
   "Run": "実行",

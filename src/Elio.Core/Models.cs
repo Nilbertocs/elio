@@ -668,6 +668,12 @@ public sealed class AppSettings : IVersionedFile
     public bool RestoreSessions { get; set; } = true;
 
     /// <summary>
+    /// Whether a terminal goes away by itself when its shell ends, as after "exit" or Ctrl+D, and the tab with it if it
+    /// was the only one there. Off unless turned on. A connection that broke stays, with its button to connect again.
+    /// </summary>
+    public bool CloseWhenShellEnds { get; set; }
+
+    /// <summary>
     /// Whether closing a window asks first while it still has connections open. On unless turned off: a window closed
     /// by a slip of the hand ends every program running in its terminals.
     /// </summary>

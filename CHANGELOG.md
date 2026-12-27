@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Close a terminal when its shell ends, for example with exit or Ctrl+D** in Settings. It is off unless you turn it on. A connection that broke stays, and so does a shell that ended as soon as it began.
+
+### Changed
+
+- When a shell or connection in the terminal you type in ends, Enter presses **Reopen** or **Reconnect**. It took the mouse before.
+
 ## [0.5.1] - 2026-12-26
 
 ### Added

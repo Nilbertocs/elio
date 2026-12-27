@@ -71,6 +71,7 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.LockApp),
         nameof(AppSettings.KeepEarlierStates),
         nameof(AppSettings.ConfirmClose),
+        nameof(AppSettings.CloseWhenShellEnds),
         nameof(AppSettings.RestoreSessions),
         nameof(AppSettings.KeepConnectionsInBackground),
         nameof(AppSettings.SystemNotifications),

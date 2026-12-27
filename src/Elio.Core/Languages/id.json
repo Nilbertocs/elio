@@ -508,6 +508,7 @@
   "Reset text size": "Atur ulang ukuran teks",
   "Restore defaults": "Pulihkan bawaan",
   "Restore tabs at startup": "Pulihkan tab saat memulai",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Tutup terminal saat shell-nya berakhir, misalnya dengan exit atau Ctrl+D",
   "Resume": "Lanjutkan",
   "Retry": "Coba lagi",
   "Run": "Jalankan",

@@ -508,6 +508,7 @@
   "Reset text size": "Återställ textstorlek",
   "Restore defaults": "Återställ standardvärden",
   "Restore tabs at startup": "Återställ flikar vid start",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Stäng en terminal när dess shell avslutas, till exempel med exit eller Ctrl+D",
   "Resume": "Återuppta",
   "Retry": "Försök igen",
   "Run": "Kör",

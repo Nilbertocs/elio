@@ -508,6 +508,7 @@
   "Reset text size": "Textgröße zurücksetzen",
   "Restore defaults": "Standardwerte wiederherstellen",
   "Restore tabs at startup": "Registerkarten beim Start wiederherstellen",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Ein Terminal schließen, wenn seine Shell endet, zum Beispiel mit exit oder Strg+D",
   "Resume": "Fortsetzen",
   "Retry": "Wiederholen",
   "Run": "Ausführen",

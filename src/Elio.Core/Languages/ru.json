@@ -508,6 +508,7 @@
   "Reset text size": "Сбросить размер текста",
   "Restore defaults": "Восстановить значения по умолчанию",
   "Restore tabs at startup": "Восстанавливать вкладки при запуске",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Закрывать терминал, когда его оболочка завершается, например по exit или Ctrl+D",
   "Resume": "Возобновить",
   "Retry": "Повторить",
   "Run": "Выполнить",

@@ -508,6 +508,7 @@
   "Reset text size": "Reimposta dimensione del testo",
   "Restore defaults": "Ripristina predefiniti",
   "Restore tabs at startup": "Ripristina le schede all'avvio",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Chiudi un terminale quando la sua shell termina, per esempio con exit o Ctrl+D",
   "Resume": "Riprendi",
   "Retry": "Riprova",
   "Run": "Esegui",

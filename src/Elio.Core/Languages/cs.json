@@ -508,6 +508,7 @@
   "Reset text size": "Původní velikost textu",
   "Restore defaults": "Obnovit výchozí hodnoty",
   "Restore tabs at startup": "Při spuštění obnovit karty",
+  "Close a terminal when its shell ends, for example with exit or Ctrl+D": "Zavřít terminál, když jeho shell skončí, například příkazem exit nebo Ctrl+D",
   "Resume": "Obnovit",
   "Retry": "Opakovat",
   "Run": "Spustit",
