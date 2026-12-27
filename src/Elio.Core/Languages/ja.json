@@ -844,6 +844,7 @@
   "More": "その他",
   "Moving": "移動中",
   "Moving...": "移動しています...",
+  "{0} moved to {1}.": "{0} を {1} に移動しました。",
   "New file": "新しいファイル",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "新しい名前: {name} は元の名前、{n} は番号、{ext} は拡張子",
   "Next file": "次のファイル",

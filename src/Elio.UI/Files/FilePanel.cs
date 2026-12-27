@@ -213,7 +213,11 @@ public sealed class FilePanel : UserControl
         DragDrop.SetAllowDrop(_list, true);
         DragDrop.AddDragOverHandler(_list, OnDragOver);
         DragDrop.AddDropHandler(_list, OnDrop);
-        DragDrop.AddDragLeaveHandler(_list, (_, _) => _dropHint.IsVisible = false);
+        DragDrop.AddDragLeaveHandler(_list, (_, _) =>
+        {
+            _dropHint.IsVisible = false;
+            MarkDropRow(null);
+        });
         _list.ContextMenu = BuildMenu();
 
         // A held finger asks for the menu before the row under it is chosen, and the menu goes by what is chosen.
@@ -408,14 +412,14 @@ public sealed class FilePanel : UserControl
     /// <summary>What the list of folders gone to often is kept under: one name for this computer, one for each server.</summary>
     public string FolderKey { get; set; } = "local";
 
-    /// <summary>Rows from the other panel were dropped here.</summary>
-    public event Action<IReadOnlyList<FileRow>>? RowsDropped;
+    /// <summary>Rows from the other panel were dropped here, to go into the folder given: the one shown, or one that is listed in it.</summary>
+    public event Action<IReadOnlyList<FileRow>, string>? RowsDropped;
 
-    /// <summary>Rows of this server's panel were dropped on this computer's side of another file pane, which is the panel given.</summary>
-    public event Action<IReadOnlyList<FileRow>, FilePanel>? RowsWantedElsewhere;
+    /// <summary>Rows of this server's panel were dropped on this computer's side of another file pane, which is the panel given, to go into that folder there.</summary>
+    public event Action<IReadOnlyList<FileRow>, FilePanel, string>? RowsWantedElsewhere;
 
-    /// <summary>Files from outside the app were dropped here.</summary>
-    public event Action<IReadOnlyList<string>>? PathsDropped;
+    /// <summary>Files from outside the app were dropped here, to go into the folder given.</summary>
+    public event Action<IReadOnlyList<string>, string>? PathsDropped;
 
     private static T Docked<T>(T control, Dock dock) where T : Control
     {
@@ -480,7 +484,7 @@ public sealed class FilePanel : UserControl
         // A recycled list item passes through having no row at all.
         if (row is null) return new Panel();
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions(_columns), Background = ElioColors.Transparent };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions(_columns), Background = ElioColors.Transparent, Tag = RowTag };
 
         var icon = new Avalonia.Controls.Shapes.Path
         {
@@ -1400,27 +1404,32 @@ public sealed class FilePanel : UserControl
             return;
         }
 
-        await CopyIntoCurrentAsync(held.Rows, move: held.Cut);
+        await CopyIntoAsync(held.Rows, CurrentPath, move: held.Cut);
         if (held.Cut) _clipboard = null;
     }
 
     private async Task DuplicateSelectedAsync()
     {
         IReadOnlyList<FileRow> rows = Chosen();
-        if (rows.Count > 0) await CopyIntoCurrentAsync([.. rows], move: false);
+        if (rows.Count > 0) await CopyIntoAsync([.. rows], CurrentPath, move: false);
     }
 
-    private bool IsHere(FileRow row) =>
-        string.Equals(Source.Parent(row.Path)?.TrimEnd('/', '\\'), CurrentPath.TrimEnd('/', '\\'), StringComparison.OrdinalIgnoreCase);
+    private bool IsIn(FileRow row, string folder) =>
+        string.Equals(Source.Parent(row.Path)?.TrimEnd('/', '\\'), folder.TrimEnd('/', '\\'), Naming);
 
-    // Copies or moves rows into the folder shown. A copy that would take the name of something there gets a new one.
-    private Task CopyIntoCurrentAsync(IReadOnlyList<FileRow> rows, bool move)
+    // Windows and macOS usually take "A" and "a" for one name, servers and Linux do not.
+    private StringComparison Naming => Source.IsRemote || OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+    // Copies or moves rows into the folder shown, or into one listed in it. A copy that would take the name of something there gets a new one.
+    private Task CopyIntoAsync(IReadOnlyList<FileRow> rows, string folder, bool move)
     {
+        bool shown = folder == CurrentPath;
         List<string> taken = _rows.Select(r => r.Name).ToList();
         var made = new List<string>();
 
         return WorkAsync(move ? L.T("Moving...") : L.T("Copying..."), async token =>
         {
+            if (!shown) taken = (await Source.ListAsync(folder, token)).Select(r => r.Name).ToList();
             int skipped = 0;
             int number = 0;
             foreach (FileRow row in rows)
@@ -1432,25 +1441,39 @@ public sealed class FilePanel : UserControl
                 bool exists = taken.Contains(row.Name, StringComparer.OrdinalIgnoreCase);
                 if (move)
                 {
-                    if (IsHere(row)) continue;
+                    if (IsIn(row, folder)) continue;
                     if (exists) throw new IOException(L.T("\"{0}\" is already in this folder.", row.Name));
 
-                    await Source.MoveAsync(row, Source.Combine(CurrentPath, row.Name), token);
+                    await Source.MoveAsync(row, Source.Combine(folder, row.Name), token);
                     made.Add(row.Name);
                     taken.Add(row.Name);
                 }
                 else
                 {
                     string name = exists ? FileNaming.CopyName(row.Name, row.IsDirectory, taken) : row.Name;
-                    skipped += await Source.CopyAsync(row, Source.Combine(CurrentPath, name), token);
+                    skipped += await Source.CopyAsync(row, Source.Combine(folder, name), token);
                     made.Add(name);
                     taken.Add(name);
                 }
             }
 
+            // They are gone from the list, and nothing else in it says where to.
+            if (move && !shown) return L.T("{0} moved to {1}.", What(rows), folder);
             return skipped > 0 ? L.T("{0} links were left out: a link is not followed.", skipped) : null;
-        }, made);
+        }, shown ? made : null);
     }
+
+    /// <summary>Whether rows of this list can be moved into this row of it: a folder that is not one of them, nor inside one of them.</summary>
+    internal bool CanMoveInto(FileRow? folder, IReadOnlyList<FileRow> rows)
+    {
+        if (folder is not { IsDirectory: true } || rows.Count == 0 || rows.Any(r => r.IsContentHit)) return false;
+
+        string Closed(string path) => (Source.IsRemote ? path : path.Replace(Path.DirectorySeparatorChar, '/')).TrimEnd('/') + "/";
+        return !rows.Any(r => Closed(folder.Path).StartsWith(Closed(r.Path), Naming));
+    }
+
+    /// <summary>Moves rows of this list into a folder listed in it.</summary>
+    internal Task MoveIntoAsync(FileRow folder, IReadOnlyList<FileRow> rows) => CopyIntoAsync([.. rows], folder.Path, move: true);
 
     // One long job at a time on a side, shown on the status line and stopped with Escape. What it made is chosen afterwards.
     private async Task WorkAsync(string description, Func<CancellationToken, Task<string?>> work, IReadOnlyList<string>? select = null)
@@ -1758,7 +1781,7 @@ public sealed class FilePanel : UserControl
         _dragOrigin = this;
         try
         {
-            await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy);
+            await DragDrop.DoDragDropAsync(pressed, data, DragDropEffects.Copy | DragDropEffects.Move);
         }
         finally
         {
@@ -1772,28 +1795,55 @@ public sealed class FilePanel : UserControl
         rows[0].Remote is null == Source.IsRemote || (Counterpart is not null && ReferenceEquals(_dragOrigin, Counterpart));
 
     /// <summary>Takes rows that were dropped here from another panel.</summary>
-    internal void Take(IReadOnlyList<FileRow> rows, FilePanel? origin)
+    /// <param name="into">The folder they go into. The one shown, if none is given.</param>
+    internal void Take(IReadOnlyList<FileRow> rows, FilePanel? origin, string? into = null)
     {
+        into ??= CurrentPath;
+
         // This pane's own transfers would look for another pane's files on the server of this one, or as its user, and
         // /etc/hosts of one server is not the file of that name on the next. So the pane they come from brings them.
-        if (rows[0].Remote is not null && origin is not null && !ReferenceEquals(origin, Counterpart)) origin.RowsWantedElsewhere?.Invoke(rows, this);
-        else RowsDropped?.Invoke(rows);
+        if (rows[0].Remote is not null && origin is not null && !ReferenceEquals(origin, Counterpart)) origin.RowsWantedElsewhere?.Invoke(rows, this, into);
+        else RowsDropped?.Invoke(rows, into);
+    }
+
+    private const string RowTag = "file-row";
+
+    // The row of the folder that what is being dragged would go into.
+    private Grid? _dropRow;
+
+    private void MarkDropRow(Visual? under)
+    {
+        Grid? row = under?.GetSelfAndVisualAncestors().OfType<ListBoxItem>().FirstOrDefault()?.GetVisualDescendants().OfType<Grid>().FirstOrDefault(g => Equals(g.Tag, RowTag));
+        if (row == _dropRow) return;
+
+        if (_dropRow is not null) _dropRow.Background = ElioColors.Transparent;
+        _dropRow = row;
+        if (row is not null) row.Background = ElioColors.Selection;
     }
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
-        bool fromOtherPanel = e.DataTransfer.TryGetValue(RowsFormat) is { Length: > 0 } rows && ComesFromOtherSide(rows);
+        FileRow? under = RowUnder(e.Source);
+        FileRow[] rows = e.DataTransfer.TryGetValue(RowsFormat) ?? [];
+        bool fromOtherPanel = rows.Length > 0 && ComesFromOtherSide(rows);
+        bool fromHere = ReferenceEquals(_dragOrigin, this) && CanMoveInto(under, rows);
         bool fromOutside = Source.IsRemote && e.DataTransfer.Contains(DataFormat.File);
         bool server = AcceptsServers && e.DataTransfer.Contains(HostListView.HostsFormat);
-        e.DragEffects = fromOtherPanel || fromOutside || server ? DragDropEffects.Copy : DragDropEffects.None;
+        e.DragEffects = fromHere ? DragDropEffects.Move : fromOtherPanel || fromOutside || server ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
         _dropHint.IsVisible = server;
+        MarkDropRow(fromHere || (under is { IsDirectory: true } && !server && (fromOtherPanel || fromOutside)) ? e.Source as Visual : null);
     }
 
     private void OnDrop(object? sender, DragEventArgs e)
     {
         e.Handled = true;
         _dropHint.IsVisible = false;
+        MarkDropRow(null);
+
+        // Dropped on a folder, they go into it.
+        FileRow? under = RowUnder(e.Source);
+        string into = under is { IsDirectory: true } ? under.Path : CurrentPath;
 
         if (AcceptsServers && e.DataTransfer.TryGetValue(HostListView.HostsFormat) is { Length: > 0 } hosts)
         {
@@ -1803,14 +1853,22 @@ public sealed class FilePanel : UserControl
 
         if (e.DataTransfer.TryGetValue(RowsFormat) is { Length: > 0 } rows)
         {
-            if (ComesFromOtherSide(rows)) Take(rows, _dragOrigin);
+            if (ReferenceEquals(_dragOrigin, this))
+            {
+                if (CanMoveInto(under, rows)) _ = MoveIntoAsync(under!, rows);
+            }
+            else if (ComesFromOtherSide(rows))
+            {
+                Take(rows, _dragOrigin, into);
+            }
+
             return;
         }
 
         if (Source.IsRemote && e.DataTransfer.TryGetFiles() is { Length: > 0 } items)
         {
             List<string> paths = items.Select(i => i.TryGetLocalPath()).OfType<string>().ToList();
-            if (paths.Count > 0) PathsDropped?.Invoke(paths);
+            if (paths.Count > 0) PathsDropped?.Invoke(paths, into);
         }
     }
 }

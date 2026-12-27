@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Files can be dragged onto a folder in a list of files. From the same list they are moved into it. From the other side, or from another program, they are copied into it, where they used to go into the folder shown.
+
 ## [0.5.2] - 2026-12-27
 
 ### Added

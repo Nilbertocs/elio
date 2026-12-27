@@ -844,6 +844,7 @@
   "More": "Mer",
   "Moving": "Flyttar",
   "Moving...": "Flyttar...",
+  "{0} moved to {1}.": "{0} flyttades till {1}.",
   "New file": "Ny fil",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Nytt namn: {name} är det gamla, {n} numret, {ext} filändelsen",
   "Next file": "Nästa fil",

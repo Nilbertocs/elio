@@ -844,6 +844,7 @@
   "More": "Thêm",
   "Moving": "Đang di chuyển",
   "Moving...": "Đang di chuyển...",
+  "{0} moved to {1}.": "Đã chuyển {0} đến {1}.",
   "New file": "Tệp mới",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Tên mới: {name} là tên cũ, {n} là số thứ tự, {ext} là phần mở rộng",
   "Next file": "Tệp tiếp theo",

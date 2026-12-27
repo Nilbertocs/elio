@@ -844,6 +844,7 @@
   "More": "더 보기",
   "Moving": "이동 중",
   "Moving...": "이동하는 중...",
+  "{0} moved to {1}.": "{0}: {1}(으)로 이동했습니다.",
   "New file": "새 파일",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "새 이름 ({name}: 기존 이름, {n}: 번호, {ext}: 확장자)",
   "Next file": "다음 파일",

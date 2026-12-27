@@ -844,6 +844,7 @@
   "More": "Mai multe",
   "Moving": "Se mută",
   "Moving...": "Se mută...",
+  "{0} moved to {1}.": "{0}: mutat în {1}.",
   "New file": "Fișier nou",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Nume nou: {name} este numele vechi, {n} numărul, {ext} extensia",
   "Next file": "Fișierul următor",

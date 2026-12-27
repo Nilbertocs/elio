@@ -844,6 +844,7 @@
   "More": "மேலும்",
   "Moving": "நகர்த்துகிறது",
   "Moving...": "நகர்த்துகிறது...",
+  "{0} moved to {1}.": "{0} இங்கு நகர்த்தப்பட்டது: {1}",
   "New file": "புதிய கோப்பு",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "புதிய பெயர்: {name} பழைய பெயர், {n} எண், {ext} நீட்டிப்பு",
   "Next file": "அடுத்த கோப்பு",

@@ -844,6 +844,7 @@
   "More": "Περισσότερα",
   "Moving": "Μετακίνηση",
   "Moving...": "Μετακίνηση...",
+  "{0} moved to {1}.": "Μετακινήθηκε: {0} σε {1}.",
   "New file": "Νέο αρχείο",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Νέο όνομα: {name} το παλιό, {n} ο αριθμός, {ext} η επέκταση",
   "Next file": "Επόμενο αρχείο",

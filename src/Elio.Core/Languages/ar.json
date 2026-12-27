@@ -844,6 +844,7 @@
   "More": "المزيد",
   "Moving": "جارٍ النقل",
   "Moving...": "جارٍ النقل...",
+  "{0} moved to {1}.": "تم نقل {0} إلى {1}.",
   "New file": "ملف جديد",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "الاسم الجديد: {name} هو الاسم القديم، و{n} الرقم، و{ext} الامتداد",
   "Next file": "الملف التالي",

@@ -844,6 +844,7 @@
   "More": "بیشتر",
   "Moving": "در حال انتقال",
   "Moving...": "در حال انتقال...",
+  "{0} moved to {1}.": "{0} به {1} منتقل شد.",
   "New file": "فایل جدید",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "نام جدید: {name} نام قبلی، {n} شماره و {ext} پسوند است",
   "Next file": "فایل بعدی",

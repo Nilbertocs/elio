@@ -844,6 +844,7 @@
   "More": "Zaidi",
   "Moving": "Inahamisha",
   "Moving...": "Inahamisha...",
+  "{0} moved to {1}.": "{0} imehamishiwa {1}.",
   "New file": "Faili jipya",
   "New name: {name} is the old one, {n} the number, {ext} the extension": "Jina jipya: {name} ni la zamani, {n} ni nambari, {ext} ni kiendelezi",
   "Next file": "Faili linalofuata",
