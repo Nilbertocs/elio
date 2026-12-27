@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - After a restart the tab that was in front is in front again. It was always the last one.
+- Sending a file with Xmodem or Ymodem over a slow line could end with "The other side cancelled the transfer." when a block was lost after another had been sent twice.
 
 ## [0.5.2] - 2026-12-27
 
