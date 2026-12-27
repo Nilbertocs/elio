@@ -128,22 +128,13 @@ internal static class ShellScripts
         "done\n" +
         "exit 72\n";
 
-    /// <summary>
-    /// Says which folder the terminal is in whose connection this runs on: that of the program in front there, or of the
-    /// shell when the program's cannot be seen, as after sudo. Says nothing when that is the folder $1, by whatever name.
-    /// </summary>
+    /// <summary>Finds the terminal whose connection this runs on: its shell, and what is shown in front there.</summary>
     /// <remarks>
-    /// <para>
     /// sshd starts this beside the shell, so the two have a parent in common. What tells the shell from the other commands
     /// on the connection is that it has a terminal. Where two terminals share one connection there are two such shells,
     /// and which is meant cannot be known here. All of it is read from /proc, so only Linux can say it.
-    /// </para>
-    /// <para>
-    /// In tmux what is in front is only a window onto shells that run elsewhere, and tmux is asked which one is shown.
-    /// GNU screen has the same between them and nothing to ask, so nothing is said there instead of a wrong folder.
-    /// </para>
     /// </remarks>
-    public const string FolderOfTerminal = Quiet +
+    private const string FindTerminal =
         "of() {\n" +
         "  s=; read -r s < \"/proc/$1/stat\" || return 1\n" +
         "  name=${s#*\"(\"}; name=${name%\")\"*}\n" + // a program may have brackets and spaces in its name
@@ -163,7 +154,34 @@ internal static class ShellScripts
         "  done\n" +
         "  [ -z \"$shell\" ] || break\n" +
         "done\n" +
-        "[ -n \"$shell\" ] || exit 79\n" +
+        "[ -n \"$shell\" ] || exit 79\n";
+
+    /// <summary>
+    /// Ends well if a shell that takes what is typed is in front in the terminal whose connection this runs on. One that
+    /// runs a script or a command has that among its arguments, and what is typed there may go to anything.
+    /// </summary>
+    public const string ShellInFront = Quiet + FindTerminal +
+        "of \"$shown\" || exit 79\n" +
+        "case $name in sh|bash|dash|ash|zsh|ksh|ksh93|mksh|fish) ;; *) exit 79 ;; esac\n" +
+        "args=$(tr '\\0' '\\n' < \"/proc/$shown/cmdline\") || exit 79\n" +
+        "first=1\n" +
+        "while IFS= read -r a; do\n" +
+        "  if [ -n \"$first\" ]; then first=; continue; fi\n" +
+        "  case $a in -i|-l|-il|-li|--login|--interactive) ;; *) exit 79 ;; esac\n" +
+        "done <<END\n" +
+        "$args\n" +
+        "END\n" +
+        "exit 0\n";
+
+    /// <summary>
+    /// Says which folder the terminal is in whose connection this runs on: that of the program in front there, or of the
+    /// shell when the program's cannot be seen, as after sudo. Says nothing when that is the folder $1, by whatever name.
+    /// </summary>
+    /// <remarks>
+    /// In tmux what is in front is only a window onto shells that run elsewhere, and tmux is asked which one is shown.
+    /// GNU screen has the same between them and nothing to ask, so nothing is said there instead of a wrong folder.
+    /// </remarks>
+    public const string FolderOfTerminal = Quiet + FindTerminal +
         "for p in \"$shown\" \"$shell\"; do\n" +
         "  of \"$p\" || continue\n" +
         "  case $name in\n" +
