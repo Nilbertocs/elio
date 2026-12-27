@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Tell me when the output shows** could miss a line while the computer was busy with something else.
 - An upload to an FTP server that broke off and was taken up again could leave a wrong file there and count as done, if the server was still writing down what it had of the first attempt. Elio waits for that now.
 - Sending a file with Xmodem or Ymodem over a slow line could end with "The other side cancelled the transfer." when a block was lost after another had been sent twice.
+- When a VNC server stopped taking what was typed, the desktop could close as if the server had ended it. It says that the server stopped answering now.
 
 ## [0.5.2] - 2026-12-27
 
