@@ -60,6 +60,9 @@ internal sealed class XStandIn : IDisposable
 
     public bool SaysWhatIsCopied { get; init; } = true;
 
+    /// <summary>Takes its time before it gets to a request to be told what is copied, as a computer with much to do does.</summary>
+    public bool IsSlowToListen { get; init; }
+
     /// <summary>It is an Xwayland that says so.</summary>
     public bool IsXwayland { get; init; }
 
@@ -224,6 +227,7 @@ internal sealed class XStandIn : IDisposable
                 }
 
                 byte[] rest = Read((int)(words - before) * 4);
+                if (IsSlowToListen && head[0] == Fixes && head[1] == 2) Thread.Sleep(50);
                 lock (_gate)
                 {
                     _count++;
