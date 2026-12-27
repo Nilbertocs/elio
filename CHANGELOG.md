@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Close a terminal when its shell ends, for example with exit or Ctrl+D** in Settings. It is off unless you turn it on. A connection that broke stays, and so does a shell that ended as soon as it began.
+- **Default local shell** in Settings: which shell the terminal button, **Local shell** on the first page and Ctrl+Shift+L open. It can be one that Elio found or one that you added.
+- **Open Mac screen** works on a Mac where nobody is logged in: it shows the login window, and the desktop once you have logged in. Elio offers to set this up the first time, which needs the password of an administrator of the Mac. It used to say that somebody has to be logged in on the Mac's screen.
+- The release workflow also makes the bundle for Google Play. It keeps it in a draft release, which only the maintainers see.
+
+### Changed
+
+- When a shell or connection in the terminal you type in ends, Enter presses **Reopen** or **Reconnect**. It took the mouse before.
+- The right-click menu of a server has only the usual way to the screen of its system: **Open Mac screen** for a Mac, **Open remote desktop** for the others. The rest is under **More**, VNC among them, and a Mac no longer has Remote Desktop at all. Elio learns the system the first time you connect. VNC stays in the menu itself where you have saved its password.
+
 ### Fixed
 
 - Ctrl+C, Ctrl+Z and Ctrl+\ did nothing to a program in a local shell on a Mac, and what ran there went on after its tab was closed.

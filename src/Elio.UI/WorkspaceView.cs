@@ -129,6 +129,9 @@ public sealed partial class TerminalPane : ContentPane
 
     internal CancellationTokenSource? RetryWait { get; set; }
 
+    /// <summary>When the session here began, in milliseconds since the computer started.</summary>
+    internal long StartedAt { get; set; }
+
     /// <summary>Stops a connection still being set up, such as one waiting for a browser approval.</summary>
     internal CancellationTokenSource? ConnectCancel { get; set; }
 
@@ -492,6 +495,15 @@ public sealed partial class TerminalPane : ContentPane
     }
 
     internal void HideStatus() => _status.IsVisible = false;
+
+    /// <summary>
+    /// Lets Enter press the button of what is shown, if this terminal is the one being typed into. On a phone that would
+    /// put the keyboard away.
+    /// </summary>
+    internal void OfferActionToKeyboard()
+    {
+        if (!AppServices.MobileLayout && View.IsFocused) _action.Focus(NavigationMethod.Tab);
+    }
 
     /// <inheritdoc cref="TerminalBackdrop.MatchInset"/>
     internal void MatchInset() => TerminalBackdrop.MatchInset(Container, View.Appearance);
@@ -2341,6 +2353,7 @@ public sealed partial class WorkspaceView : UserControl
     private static void OnSessionStarted(TerminalPane pane, TerminalSession session)
     {
         pane.RetryAttempt = 0;
+        pane.StartedAt = Environment.TickCount64;
         pane.Note = null;
         pane.LastProgress = ProgressState.None;
         UpdateBar(pane);
@@ -2533,11 +2546,27 @@ public sealed partial class WorkspaceView : UserControl
             ScheduleReconnect(pane, 1);
         }
         else if (pane.OpenTransport is not null) pane.ShowStatus(L.T("Connection closed."));
-        else if (pane.Host.Kind == HostKind.Local) pane.ShowStatus(L.T("Shell closed."), L.T("Reopen"),() => _ = ReconnectAsync(pane));
-        else pane.ShowStatus(L.T("Connection closed."), L.T("Reconnect"), () => _ = ReconnectAsync(pane));
+        else
+        {
+            if (pane.Host.Kind == HostKind.Local) pane.ShowStatus(L.T("Shell closed."), L.T("Reopen"),() => _ = ReconnectAsync(pane));
+            else pane.ShowStatus(L.T("Connection closed."), L.T("Reconnect"), () => _ = ReconnectAsync(pane));
+
+            // One that ended as soon as it began has most likely said why, which should be there to read.
+            bool chosen = pane.View.Session is { ConnectionLost: false } && Environment.TickCount64 - pane.StartedAt >= ShortestSessionMs;
+            if (chosen && AppServices.Settings.CloseWhenShellEnds) Dispatcher.UIThread.Post(() => _ = pane.Owner.CloseEndedAsync(pane));
+            else pane.OfferActionToKeyboard();
+        }
 
         // Last, once it is settled whether the pane is trying again: one that is still counts as a connection.
         AppServices.RaiseConnectionsChanged();
+    }
+
+    private const int ShortestSessionMs = 2000;
+
+    private async Task CloseEndedAsync(TerminalPane pane)
+    {
+        // It may have been closed or connected again by hand in the meantime.
+        if (_tabs.Contains(pane.Tab) && pane.Tab.AllPanes.Contains(pane) && pane.View.Session is null or { HasEnded: true }) await ClosePaneAsync(pane.Tab, pane);
     }
 
     private void OnConnectFailed(TerminalPane pane, string message)
@@ -2778,6 +2807,13 @@ public sealed partial class WorkspaceView : UserControl
         pane.HideStatus();
         pane.Ssh = transport;
         pane.ServerWatch = new ServerWatch(transport.ReadStatusAsync);
+
+        // Which system it runs, so that its menu offers only what can work there.
+        _ = Task.Run(async () =>
+        {
+            ServerSystem system = await transport.ReadSystemAsync(CancellationToken.None);
+            Dispatcher.UIThread.Post(() => ServerSystems.Shared.Learn(host, system, AppServices.Library.Hosts));
+        });
 
         // What the server has on its path, so that the commands typed can be told from what is not there.
         if (AppServices.Settings.HighlightCommands)
