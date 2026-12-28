@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Spanish translations now stay consistent in tone and wording, fixing mistakes in certificate authority help, exit codes, tmux messages, Mac screen setup, and file extraction notices.
+
 ## [0.5.4] - 2026-12-28
 
 ### Added
