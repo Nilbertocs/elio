@@ -11,7 +11,6 @@ namespace Elio.UI;
 
 public partial class MainView : UserControl
 {
-    private const double SidebarWidth = 250;
     private const double PhoneDrawerWidth = 300;
     private const double DefaultFontSize = 14;
 
@@ -121,7 +120,17 @@ public partial class MainView : UserControl
     {
         // The first column is as wide as what is in it, so a list that is hidden leaves its room to the terminals.
         var layout = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-        HostList.Width = SidebarWidth;
+
+        // Every window has the width the user gave the list in one of them, as far as there is room for it.
+        void Fit() => HostList.Width = HostListView.WidthIn(layout.Bounds.Width > 0 ? layout.Bounds.Width : double.PositiveInfinity, AppServices.Settings.ServerListWidth);
+        Fit();
+        layout.SizeChanged += (_, _) => Fit();
+        layout.AttachedToVisualTree += (_, _) =>
+        {
+            AppServices.SettingsChanged += Fit;
+            Fit();
+        };
+        layout.DetachedFromVisualTree += (_, _) => AppServices.SettingsChanged -= Fit;
         Grid.SetColumn(Workspace, 1);
         layout.Children.Add(HostList);
         layout.Children.Add(Workspace);

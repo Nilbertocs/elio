@@ -1599,6 +1599,7 @@
   "Time beside each line on / off": "各行の横の時刻表示のオン / オフ",
   "Line numbers on / off": "行番号のオン / オフ",
   "Hide the server list": "サーバー一覧を非表示",
+  "Show Localtonet in the server list": "サーバー一覧に Localtonet を表示",
   "Show the server list": "サーバー一覧を表示",
   "Server list on / off": "サーバー一覧の表示 / 非表示",
   "Ask the AI tool about this": "これについて AI ツールに質問",

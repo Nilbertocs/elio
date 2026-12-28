@@ -1599,6 +1599,7 @@
   "Time beside each line on / off": "开启 / 关闭每行旁的时间",
   "Line numbers on / off": "开启 / 关闭行号",
   "Hide the server list": "隐藏服务器列表",
+  "Show Localtonet in the server list": "在服务器列表中显示 Localtonet",
   "Show the server list": "显示服务器列表",
   "Server list on / off": "显示 / 隐藏服务器列表",
   "Ask the AI tool about this": "就此询问 AI 工具",

@@ -236,6 +236,7 @@ public sealed partial class HostListView : UserControl
         layout.Children.Add(header);
         layout.Children.Add(_filter);
         Localtonet = new LocaltonetPanel(dialogs);
+        layout.Children.Add(Docked(Maker(), Dock.Bottom));
         layout.Children.Add(Docked(Footer(), Dock.Bottom));
         layout.Children.Add(Docked(snippets, Dock.Bottom));
         layout.Children.Add(Docked(Localtonet, Dock.Bottom));
@@ -249,10 +250,102 @@ public sealed partial class HostListView : UserControl
 
         // The hairline is on the side the workspace is on, whichever way the language reads.
         var list = new Border { Background = ElioColors.Sidebar, BorderBrush = ElioColors.Border, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(10, ShowsBrand ? BrandInset : TopInset, 10, 10), Child = layout };
-        Content = AppServices.MobileLayout ? list : new Panel { Children = { list, HideButton() } };
+        Content = AppServices.MobileLayout ? list : new Panel { Children = { list, HideButton(), WidthHandle() } };
+        ShowOrHideLocaltonet();
         Rebuild();
         RebuildSnippets();
     }
+
+    private const double UsualWidth = 250;
+    private const double Narrowest = 180;
+    private const double Widest = 600;
+    private const double WidthHandleSize = 6;
+
+    /// <summary>How wide the list is in a window with this much room for it and the terminals together.</summary>
+    /// <param name="wanted">What the user has made it. Null if they have not.</param>
+    internal static double WidthIn(double room, double? wanted) =>
+        Math.Clamp(wanted ?? UsualWidth, Narrowest, Math.Clamp(room / 2, Narrowest, Widest));
+
+    // The edge towards the terminals, to be dragged. A double click brings the usual width back.
+    private Border WidthHandle()
+    {
+        bool resizing = false;
+        var handle = new Border { Width = WidthHandleSize, HorizontalAlignment = HorizontalAlignment.Right, Background = ElioColors.Transparent, Cursor = new Cursor(StandardCursorType.SizeWestEast), Tag = "servers-width" };
+        handle.PointerPressed += (_, e) =>
+        {
+            if (!e.GetCurrentPoint(handle).Properties.IsLeftButtonPressed) return;
+            e.Handled = true;
+            if (e.ClickCount == 2)
+            {
+                KeepWidth(null);
+                return;
+            }
+
+            resizing = true;
+            e.Pointer.Capture(handle);
+        };
+        handle.PointerMoved += (_, e) =>
+        {
+            // Measured in the list, which counts from the right in a language that reads from there. So the same sum is
+            // right in both.
+            if (resizing && Parent is Control room) Width = WidthIn(room.Bounds.Width, e.GetPosition(this).X);
+        };
+        handle.PointerCaptureLost += (_, _) =>
+        {
+            if (!resizing) return;
+            resizing = false;
+            if (Width != WidthIn(double.PositiveInfinity, AppServices.Settings.ServerListWidth)) KeepWidth(Math.Round(Width));
+        };
+        handle.PointerReleased += (_, e) => e.Pointer.Capture(null);
+        return handle;
+    }
+
+    private static void KeepWidth(double? width)
+    {
+        AppServices.Settings.ServerListWidth = width;
+        AppServices.SaveSettings();
+    }
+
+    /// <summary>The Localtonet devices that have a row here: none while the user has that section hidden.</summary>
+    private static IReadOnlyList<HostEntry> ListedDevices => AppServices.Settings.ShowLocaltonet ? AppServices.Localtonet.Devices : [];
+
+    private void ShowOrHideLocaltonet()
+    {
+        if (Localtonet.IsVisible == AppServices.Settings.ShowLocaltonet) return;
+        Localtonet.IsVisible = AppServices.Settings.ShowLocaltonet;
+        ShowDevicesChanged();
+    }
+
+    /// <summary>Who makes Elio, at the very bottom of the list. A click opens their site.</summary>
+    private static Button Maker()
+    {
+        var name = new TextBlock { Text = MakerName, FontSize = ElioStyle.SmallFontSize, Foreground = ElioColors.TextFaint, TextTrimming = TextTrimming.CharacterEllipsis };
+        var maker = new Button
+        {
+            Content = name,
+            Background = ElioColors.Transparent,
+            BorderThickness = default,
+            Padding = new Thickness(6, 3),
+            Margin = new Thickness(0, 6, 0, 0),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Cursor = new Cursor(StandardCursorType.Hand),
+
+            // The keyboard stays with the terminal.
+            Focusable = false,
+            Tag = "maker",
+        };
+        ToolTip.SetTip(maker, MakerSite.Host);
+        ToolTip.SetPlacement(maker, PlacementMode.Top);
+        ToolTip.SetVerticalOffset(maker, -4);
+        maker.PointerEntered += (_, _) => (name.Foreground, name.TextDecorations) = (ElioColors.Text, TextDecorations.Underline);
+        maker.PointerExited += (_, _) => (name.Foreground, name.TextDecorations) = (ElioColors.TextFaint, null);
+        maker.Click += (_, _) => _ = AppServices.OpenUrlAsync(maker, MakerSite);
+        return maker;
+    }
+
+    // A name, so it is the same in every language.
+    private const string MakerName = "Localtonet Software and Technology Inc";
+    private static readonly Uri MakerSite = new("https://localtonet.com");
 
     // Level with the tabs, and beside the first of them: where the button that brings the list back is while it is hidden.
     private Button HideButton()
@@ -274,7 +367,7 @@ public sealed partial class HostListView : UserControl
     /// The way in to the things that otherwise only a key or the palette opens. They sit at the bottom of the list,
     /// where the eye goes looking for settings.
     /// </summary>
-    private StackPanel Footer()
+    private WrapPanel Footer()
     {
         Button Entry(string icon, string tip, string action)
         {
@@ -292,10 +385,12 @@ public sealed partial class HostListView : UserControl
             return button;
         }
 
-        return new StackPanel
+        // In two lines where the list was made too narrow for one.
+        return new WrapPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            ItemSpacing = 2,
+            LineSpacing = 2,
             Margin = new Thickness(4, 10, 0, 0),
             Children =
             {
@@ -756,7 +851,7 @@ public sealed partial class HostListView : UserControl
     /// </summary>
     private void ShowLocalShells()
     {
-        if (_localShells is not null) _localShells.IsVisible = !Listed.Any() && AppServices.Localtonet.Devices.Count == 0;
+        if (_localShells is not null) _localShells.IsVisible = !Listed.Any() && ListedDevices.Count == 0;
     }
 
     private void ShowDevicesChanged()
@@ -771,6 +866,8 @@ public sealed partial class HostListView : UserControl
         base.OnAttachedToVisualTree(e);
         AppServices.LibraryChanged += ShowLibrary;
         AppServices.Localtonet.Changed += ShowDevicesChanged;
+        AppServices.SettingsChanged += ShowOrHideLocaltonet;
+        ShowOrHideLocaltonet();
         ShowLibrary();
     }
 
@@ -779,6 +876,7 @@ public sealed partial class HostListView : UserControl
         base.OnDetachedFromVisualTree(e);
         AppServices.LibraryChanged -= ShowLibrary;
         AppServices.Localtonet.Changed -= ShowDevicesChanged;
+        AppServices.SettingsChanged -= ShowOrHideLocaltonet;
     }
 
     internal static bool Matches(HostEntry host, string filter) =>
@@ -802,7 +900,7 @@ public sealed partial class HostListView : UserControl
         {
             // A search shows matches from every group, ignoring what is collapsed.
             foreach (HostEntry host in Sorted(Listed.Where(h => Matches(h, filter)))) _rows.Children.Add(Row(host, 0));
-            if (_rows.Children.Count == 0 && !AppServices.Localtonet.Devices.Any(d => Matches(d, filter))) _rows.Children.Add(Hint(L.T("No matching servers.")));
+            if (_rows.Children.Count == 0 && !ListedDevices.Any(d => Matches(d, filter))) _rows.Children.Add(Hint(L.T("No matching servers.")));
             return;
         }
 

@@ -162,6 +162,10 @@ public sealed class FilesView : UserControl
             Transfers = new TransferListView(Queue, server.Name, other.Name, dialogs);
         }
 
+        // A server's files begin where they were the last time, as this computer's do, unless whoever opens them knows better.
+        Remote.FirstFolder = FrequentFolders.Shared.Last(KeyOf(server));
+        if (other is not null) Local.FirstFolder = FrequentFolders.Shared.Last(KeyOf(other));
+
         _lastUsed = Remote;
         Queue.Changed += () => Dispatcher.UIThread.Post(RefreshFinishedTargets);
 

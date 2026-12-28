@@ -1489,7 +1489,7 @@ public sealed class TerminalView : Control
         while (_session is not null && _waitingKeys.TryDequeue(out KeyEventArgs? e))
         {
             e.Handled = false;
-            HandleKey(e);
+            HandleKey(e, textFollows: false);
 
             // It may have been let go of while it waited, so the next press must not pass for this one repeating.
             if (KeyMap.TryGet(e.PhysicalKey, e.Key, out TerminalKey key)) _held.Remove(key);
@@ -1499,7 +1499,8 @@ public sealed class TerminalView : Control
         _waitingKeys.Clear();
     }
 
-    private void HandleKey(KeyEventArgs e)
+    /// <param name="textFollows">Whether what the key types still comes as text if the key itself is left alone here.</param>
+    private void HandleKey(KeyEventArgs e, bool textFollows = true)
     {
         if (_session is null) return;
         RestartBlink();
@@ -1535,6 +1536,14 @@ public sealed class TerminalView : Control
         }
 
         if (!known) return;
+
+        // The system does not always say what a key types: it does not on Linux for some keys, such as ü on a German
+        // keyboard, nor for an accent that waits for its letter. All that is known here is what a US keyboard has in that
+        // place, and a program that asked for keys as escape codes would get that: "[" for ü. The text comes by itself.
+        // The key is not taken as held either, since its release would name the wrong character too.
+        bool combined = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) != 0;
+        if (textFollows && !combined && string.IsNullOrEmpty(e.KeySymbol) && KeyMap.TypesCharacter(e.Key, key)) return;
+
         TerminalMods mods = KeyMap.Mods(e.KeyModifiers);
         if (TakeSuggestion(key, mods))
         {
