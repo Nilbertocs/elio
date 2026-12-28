@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Output highlighting** in Settings can color the text that matches a rule. The background stays the default.
-- Choose a local JSON file with its own colors, keywords and regular expressions under **Output highlighting**.
+- **Import a highlight scheme** in the command palette adds a JSON file with its own colors, keywords and regular expressions to **Output highlighting**.
 
 ## [0.5.3] - 2026-12-28
 
