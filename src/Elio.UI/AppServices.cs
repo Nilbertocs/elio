@@ -238,7 +238,7 @@ public static class AppServices
         Settings.Ligatures,
         TerminalTheme.Named(Settings.FollowSystemTheme && !SystemIsDark ? Settings.LightTheme : Settings.Theme),
         Settings.CopyOnSelect,
-        Settings.RightClickPaste,
+        RightClickRules.Of(Settings),
         _highlights ??= CompileHighlights(),
         Settings.FontFamily,
         Settings.ScrollbackLines,

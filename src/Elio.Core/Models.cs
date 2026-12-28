@@ -764,6 +764,13 @@ public sealed class AppSettings : IVersionedFile
     public bool ShowServerStatus { get; set; }
     public bool RightClickPaste { get; set; }
 
+    /// <summary>
+    /// Whether a right click copies the selection, and clears it, instead of pasting over it. Only matters while
+    /// <see cref="RightClickPaste"/> is on, which is what keeps a settings file from before this existed meaning the
+    /// same thing.
+    /// </summary>
+    public bool RightClickCopiesSelection { get; set; }
+
     /// <summary>Whether the interface around the terminal is light. The terminal's own colors are its theme.</summary>
     public bool LightInterface { get; set; }
 

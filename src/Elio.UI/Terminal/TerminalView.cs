@@ -26,9 +26,9 @@ namespace Elio.UI.Terminal;
 /// <param name="BackgroundOpacity">How much of the terminal's own background is painted, from 0.3 to 1. Below 1, what is behind the window shows through it, where the window can do that.</param>
 /// <param name="LineTimes">Whether the time each line was last written to stands beside it.</param>
 /// <param name="LineNumbers">Whether the number of each line stands beside it.</param>
-public sealed record TerminalAppearance(double FontSize, bool Ligatures, TerminalTheme Theme, bool CopyOnSelect, bool RightClickPaste, IReadOnlyList<(Regex Pattern, uint Color)> Highlights, string? FontFamily = null, int ScrollbackLines = AppSettings.DefaultScrollbackLines, TerminalCursor CursorShape = TerminalCursor.Block, bool CursorBlink = false, double BackgroundOpacity = 1, bool LineTimes = false, bool LineNumbers = false)
+public sealed record TerminalAppearance(double FontSize, bool Ligatures, TerminalTheme Theme, bool CopyOnSelect, RightClickAction RightClick, IReadOnlyList<(Regex Pattern, uint Color)> Highlights, string? FontFamily = null, int ScrollbackLines = AppSettings.DefaultScrollbackLines, TerminalCursor CursorShape = TerminalCursor.Block, bool CursorBlink = false, double BackgroundOpacity = 1, bool LineTimes = false, bool LineNumbers = false)
 {
-    public static TerminalAppearance Default { get; } = new(14, true, TerminalTheme.Default, false, false, []);
+    public static TerminalAppearance Default { get; } = new(14, true, TerminalTheme.Default, false, RightClickAction.ShowMenu, []);
 }
 
 /// <summary>Opens a connection for a terminal of the given size.</summary>
@@ -1091,8 +1091,15 @@ public sealed class TerminalView : Control
             return;
         }
 
+        // The right button has its own rules, because a program that holds the mouse, Shift and a selection all change
+        // what it does. The other buttons only care about the program and Shift.
+        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        RightClickOutcome? right = button == MouseButton.Right
+            ? RightClickRules.Decide(_appearance.RightClick, _session.MouseTracking, shift, _session.SelectedText() is { Length: > 0 })
+            : null;
+
         // Shift keeps selection available inside programs that take over the mouse.
-        if (_session.MouseTracking && !e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        if (right is { } outcome ? outcome == RightClickOutcome.ReportToProgram : _session.MouseTracking && !shift)
         {
             _mouseButton = button;
             _mouseCaptured = true;
@@ -1105,9 +1112,16 @@ public sealed class TerminalView : Control
             return;
         }
 
-        if (button == MouseButton.Right && _appearance.RightClickPaste)
+        if (right == RightClickOutcome.Paste)
         {
             _ = PasteAsync();
+            e.Handled = true;
+            return;
+        }
+
+        if (right == RightClickOutcome.CopyAndClear)
+        {
+            _ = CopyAndClearAsync();
             e.Handled = true;
             return;
         }
@@ -1199,9 +1213,10 @@ public sealed class TerminalView : Control
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        // A right click that pasted, or that went to the program, is used up and must not also open the menu. The base
-        // class is what opens it, so it has to be told first.
-        if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right && (_appearance.RightClickPaste || _mouseCaptured)) e.Handled = true;
+        // A right click that pasted, copied, or that went to the program, is used up and must not also open the menu. The
+        // base class is what opens it, so it has to be told first. With the menu choice and Shift held over a program
+        // that has the mouse, nothing was captured, so the menu still opens.
+        if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Right && (_appearance.RightClick != RightClickAction.ShowMenu || _mouseCaptured)) e.Handled = true;
         base.OnPointerReleased(e);
         if (_session is null || _renderer is null) return;
 
@@ -1304,6 +1319,16 @@ public sealed class TerminalView : Control
         if (_session?.SelectedText() is not { Length: > 0 } text) return false;
         if (TopLevel.GetTopLevel(this)?.Clipboard is IClipboard clipboard) await clipboard.SetTextAsync(text);
         return true;
+    }
+
+    // The selection goes only once it is on the clipboard, so that a clipboard that cannot be written to does not cost
+    // the user the selection. It is cleared the way a left click clears it, which is what tells them it was copied.
+    private async Task CopyAndClearAsync()
+    {
+        if (!await CopyAsync()) return;
+
+        _session?.ClearSelection();
+        InvalidateVisual();
     }
 
     /// <summary>Empties the screen and the history. What is being typed at the prompt stays.</summary>
