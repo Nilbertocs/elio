@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Show Localtonet in the server list** in Settings. Turned off, the list has neither the Localtonet devices nor the button to sign in. It is on unless you turn it off.
 - The bottom of the server list says who makes Elio, with a link to [localtonet.com](https://localtonet.com).
 
+### Changed
+
+- The files of a server open in the folder they were in the last time, also in a new tab. Only a tab that was brought back did that before. The folder an FTP server is set to open first still goes before it.
+
 ### Fixed
 
 - On Linux, keys such as ü, ö and ä on a German keyboard arrived as `[`, `;` and `'` in programs that use the Kitty keyboard protocol, such as Claude Code.

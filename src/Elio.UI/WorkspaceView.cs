@@ -1626,8 +1626,10 @@ public sealed partial class WorkspaceView : UserControl
         void ReportOther(string text, Uri? url) => Dispatcher.UIThread.Post(() => view?.Local.ShowNotice(text));
 
         view = new FilesView(FilesOf(host, Report), other is null ? null : FilesOf(other, ReportOther), _dialogs, sameServer: other?.Id == host.Id);
-        if (host.Kind == HostKind.Ftp) view.Remote.FirstFolder = host.Directory;
-        if (other?.Kind == HostKind.Ftp) view.Local.FirstFolder = other.Directory;
+
+        // The folder an FTP server is set to open first goes before the one it was in the last time.
+        if (host is { Kind: HostKind.Ftp, Directory.Length: > 0 }) view.Remote.FirstFolder = host.Directory;
+        if (other is { Kind: HostKind.Ftp, Directory.Length: > 0 }) view.Local.FirstFolder = other.Directory;
         if (folder is not null) view.Remote.FirstFolder = folder;
         if (other is not null && otherFolder is not null) view.Local.FirstFolder = otherFolder;
         var pane = new FilesPane(host, view, other) { Owner = this };
