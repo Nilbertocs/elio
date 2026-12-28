@@ -1599,6 +1599,7 @@
   "Time beside each line on / off": "Activer / désactiver l'heure à côté de chaque ligne",
   "Line numbers on / off": "Activer / désactiver les numéros de ligne",
   "Hide the server list": "Masquer la liste des serveurs",
+  "Show Localtonet in the server list": "Afficher Localtonet dans la liste des serveurs",
   "Show the server list": "Afficher la liste des serveurs",
   "Server list on / off": "Afficher / masquer la liste des serveurs",
   "Ask the AI tool about this": "Interroger l'outil d'IA à ce sujet",

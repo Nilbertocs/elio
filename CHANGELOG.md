@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- The edge of the server list can be dragged to make the list wider or narrower. A double click on it brings the usual width back.
+- **Show Localtonet in the server list** in Settings. Turned off, the list has neither the Localtonet devices nor the button to sign in. It is on unless you turn it off.
+- The bottom of the server list says who makes Elio, with a link to [localtonet.com](https://localtonet.com).
+
 ### Fixed
 
 - On Linux, keys such as ü, ö and ä on a German keyboard arrived as `[`, `;` and `'` in programs that use the Kitty keyboard protocol, such as Claude Code.

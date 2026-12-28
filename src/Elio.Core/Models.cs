@@ -848,6 +848,15 @@ public sealed class AppSettings : IVersionedFile
     /// </summary>
     public bool SystemNotifications { get; set; } = true;
 
+    /// <summary>
+    /// Whether the server list has the Localtonet section: the way to sign in, and the account's devices. On unless
+    /// turned off. Turning it off signs nobody out, and the palette still opens the devices.
+    /// </summary>
+    public bool ShowLocaltonet { get; set; } = true;
+
+    /// <summary>How wide the user has made the server list. Null is the usual width.</summary>
+    public double? ServerListWidth { get; set; }
+
     /// <summary>The Localtonet account Elio is signed in to, for showing. The key itself is in the vault.</summary>
     public string? LocaltonetAccount { get; set; }
 

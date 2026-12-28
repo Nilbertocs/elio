@@ -33,6 +33,7 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.ScrollbackLines),
         nameof(AppSettings.BackgroundOpacity),
         nameof(AppSettings.AiPanelWidth),
+        nameof(AppSettings.ServerListWidth),
         nameof(AppSettings.DownloadLimitKb),
         nameof(AppSettings.UploadLimitKb),
 
@@ -78,6 +79,7 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.SystemNotifications),
         nameof(AppSettings.ShowServerStatus),
         nameof(AppSettings.FilesFollowTerminal),
+        nameof(AppSettings.ShowLocaltonet),
 
         // How a search box was left, not a preference anyone sets.
         nameof(AppSettings.FindWithRegex),
