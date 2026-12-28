@@ -233,20 +233,34 @@ public static class AppServices
     /// <summary>The commands on this computer's path, read once and shared by every terminal that runs here.</summary>
     public static CommandIndex LocalCommands => _localCommands ??= CommandIndex.ForThisComputer();
 
+    // Keep the working copy until the user saves a new choice. Editing a file cannot affect an open terminal.
+    internal static HighlightScheme? OutputScheme { get; set; } = LoadOutputScheme();
+
+    private static HighlightScheme? LoadOutputScheme()
+    {
+        if (Settings.HighlightSchemeFile is not string file) return null;
+        try { return HighlightSchemes.Read(HighlightSchemes.Folder, file); }
+        catch (Exception ex) when (HighlightSchemes.FileProblem(ex))
+        {
+            // Settings keeps the filename and shows the problem the next time it opens.
+            return null;
+        }
+    }
+
     public static TerminalAppearance Appearance => new(
         Settings.FontSize,
         Settings.Ligatures,
         TerminalTheme.Named(Settings.FollowSystemTheme && !SystemIsDark ? Settings.LightTheme : Settings.Theme),
         Settings.CopyOnSelect,
         Settings.RightClickPaste,
-        _highlights ??= CompileHighlights(),
+        OutputScheme?.Rules ?? (_highlights ??= CompileHighlights()),
         Settings.FontFamily,
         Settings.ScrollbackLines,
         Settings.CursorShape,
         Settings.CursorBlink,
         SeeThrough.Fraction(Settings.BackgroundOpacity, MobileLayout),
         Settings.LineTimes,
-        Settings.LineNumbers) { HighlightText = Settings.HighlightText };
+        Settings.LineNumbers) { HighlightText = OutputScheme is not null || Settings.HighlightText };
 
     /// <summary>Whether the operating system is set to dark. True where that cannot be told, since dark is Elio's own look.</summary>
     public static bool SystemIsDark =>

@@ -836,6 +836,7 @@ public sealed class AppSettings : IVersionedFile
     public bool SummonFromTop { get; set; }
     public List<HighlightRule> Highlights { get; set; } = [];
     public bool HighlightText { get; set; }
+    public string? HighlightSchemeFile { get; set; }
 
     /// <summary>
     /// Words or regular expressions to watch every terminal's output for. A line that matches marks its tab and asks

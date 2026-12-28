@@ -33,6 +33,7 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.ScrollbackLines),
         nameof(AppSettings.BackgroundOpacity),
         nameof(AppSettings.HighlightText),
+        nameof(AppSettings.HighlightSchemeFile),
         nameof(AppSettings.AiPanelWidth),
         nameof(AppSettings.DownloadLimitKb),
         nameof(AppSettings.UploadLimitKb),

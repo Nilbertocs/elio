@@ -1,7 +1,9 @@
 using System.Text.Json;
+using Avalonia;
 using Avalonia.Controls;
 using Elio.Core;
 using Elio.UI;
+using Elio.UI.Terminal;
 
 namespace Elio.Tests;
 
@@ -14,6 +16,64 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
         var old = JsonSerializer.Deserialize<AppSettings>("""{ "SchemaVersion": 1, "Highlights": [] }""");
         Assert.False(old!.HighlightText);
     }
+
+    [Fact]
+    public void AFileReplacesTheRulesOnlyWhileSelectedAndABadEditDoesNotReplaceIt() => app.Run(window =>
+    {
+        AppSettings settings = AppServices.Settings;
+        var rules = settings.Highlights;
+        bool text = settings.HighlightText;
+        string? file = settings.HighlightSchemeFile;
+        var active = AppServices.OutputScheme;
+        Directory.CreateDirectory(HighlightSchemes.Folder);
+        string path = Path.Combine(HighlightSchemes.Folder, Guid.NewGuid() + ".json");
+        try
+        {
+            settings.Highlights = [new HighlightRule { Pattern = "old", Color = 0x112233 }];
+            File.WriteAllText(path, """{"name":"API","rules":[{"keyword":"HTTP","color":"#aabbcc"}]}""");
+            _ = window.View.ShowSettingsAsync();
+            window.Settle();
+            var style = window.Find<ComboBox>("highlight-style", window.Dialogs);
+            var input = window.Find<TextBox>("highlights", window.Dialogs);
+            Assert.True(input.TranslatePoint(default, style)!.Value.Y >= style.Bounds.Height);
+            style.SelectedItem = "API";
+            window.Settle();
+            Assert.False(input.IsEffectivelyVisible);
+            Assert.DoesNotContain("Text to highlight (one per line: #ff5555 error)", WindowDriver.Texts(window.Dialogs));
+            window.Click(window.Find<Button>("primary", window.Dialogs));
+            window.Settle();
+            Assert.Equal(Path.GetFileName(path), settings.HighlightSchemeFile);
+            Assert.True(AppServices.Appearance.HighlightText);
+            Assert.Equal(0xaabbccu, Assert.Single(AppServices.Appearance.Highlights).Color);
+            Assert.Equal("old", Assert.Single(settings.Highlights).Pattern);
+
+            _ = window.View.ShowSettingsAsync();
+            window.Settle();
+            Assert.Empty(window.All<TextBox>("highlights", window.Dialogs));
+            File.WriteAllText(path, """{"rules":[{"regex":"(","color":"#ff0000"}]}""");
+            window.Click(window.Find<Button>("primary", window.Dialogs));
+            window.Settle();
+            Assert.True(window.Dialogs.IsVisible);
+            Assert.Contains("1", window.Find<TextBlock>("highlight-error", window.Dialogs).Text);
+            Assert.Equal(0xaabbccu, Assert.Single(AppServices.Appearance.Highlights).Color);
+            window.Find<ComboBox>("highlight-style", window.Dialogs).SelectedIndex = 0;
+            Assert.Equal("#112233 old", window.Find<TextBox>("highlights", window.Dialogs).Text);
+            window.Click(window.Find<Button>("primary", window.Dialogs));
+            window.Settle();
+            Assert.Null(settings.HighlightSchemeFile);
+            Assert.False(AppServices.Appearance.HighlightText);
+            Assert.Equal(0x112233u, Assert.Single(AppServices.Appearance.Highlights).Color);
+        }
+        finally
+        {
+            settings.Highlights = rules;
+            settings.HighlightText = text;
+            settings.HighlightSchemeFile = file;
+            AppServices.OutputScheme = active;
+            AppServices.SaveSettings();
+            File.Delete(path);
+        }
+    });
 
     [Fact]
     public void TextColorUsesTheSameRulesAndOnlyChangesOnSave() => app.Run(window =>

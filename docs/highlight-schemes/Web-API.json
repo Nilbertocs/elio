@@ -1,0 +1,9 @@
+{
+  "name": "Web API",
+  "rules": [
+    { "keyword": "INFO", "color": "#8FB6CD" },
+    { "regex": "\\bHTTP 2[0-9]{2}\\b", "color": "#9ECE6A" },
+    { "regex": "\\bHTTP 4[0-9]{2}\\b", "color": "#E0AF68" },
+    { "regex": "\\bHTTP 5[0-9]{2}\\b", "color": "#F7768E" }
+  ]
+}
