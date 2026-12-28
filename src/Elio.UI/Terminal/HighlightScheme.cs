@@ -56,7 +56,7 @@ internal static class HighlightSchemes
             throw new InvalidDataException(L.T("Choose a highlight scheme file instead of a link."));
 
         using var stream = File.OpenRead(path);
-        byte[] data = new byte[MaxBytes + 1];
+        byte[] data = new byte[Math.Min(stream.Length, MaxBytes) + 1];
         int count = stream.ReadAtLeast(data, data.Length, throwOnEndOfStream: false);
         return Parse(fileName, data.AsMemory(0, count), nameOnly);
     }

@@ -256,7 +256,7 @@ public static class AppServices
         theme,
         Settings.CopyOnSelect,
         Settings.RightClickPaste,
-        OutputScheme?.Resolve(theme) ?? (_highlights ??= CompileHighlights()),
+        OutputScheme?.Resolve(theme) ?? (_highlights ??= CompileHighlights(Settings.Highlights)),
         Settings.FontFamily,
         Settings.ScrollbackLines,
         Settings.CursorShape,
@@ -292,10 +292,10 @@ public static class AppServices
         if (toSend) Sync.Schedule();
     }
 
-    private static List<(Regex Pattern, uint Color)> CompileHighlights()
+    internal static List<(Regex Pattern, uint Color)> CompileHighlights(IEnumerable<HighlightRule> rules)
     {
         var compiled = new List<(Regex Pattern, uint Color)>();
-        foreach (HighlightRule rule in Settings.Highlights)
+        foreach (HighlightRule rule in rules)
         {
             try
             {

@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
 using Elio.Core;
 using Elio.UI;
 using Elio.UI.Terminal;
@@ -40,6 +42,30 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
             window.Settle();
             Assert.False(input.IsEffectivelyVisible);
             Assert.DoesNotContain("Text to highlight (one per line: #ff5555 error)", WindowDriver.Texts(window.Dialogs));
+            var hint = window.Find<TextBlock>("highlight-hint", window.Dialogs);
+            Assert.Contains(Path.GetFileName(path), hint.Text);
+            Assert.Contains("Rules: 1", hint.Text);
+            var preview = window.Find<TextBlock>("highlight-preview", window.Dialogs);
+            Assert.Contains(preview.Inlines!.OfType<Run>(), r => r.Text == "HTTP"
+                && r.Foreground is ISolidColorBrush b && b.Color == Color.FromRgb(0xaa, 0xbb, 0xcc));
+            Assert.NotEqual(Path.GetFileName(path), settings.HighlightSchemeFile);
+
+            void Reload(string json)
+            {
+                File.WriteAllText(path, json);
+                style.IsDropDownOpen = true;
+                window.Settle();
+                style.IsDropDownOpen = false;
+            }
+
+            Reload("""{"name":"API"}""");
+            Assert.True(input.IsEffectivelyVisible);
+            Assert.Equal("#112233 old", input.Text);
+            Reload("""{"name":"API","rules":[]}""");
+            Assert.False(input.IsEffectivelyVisible);
+            Assert.False(preview.IsEffectivelyVisible);
+            Reload("""{"name":"API","rules":[{"keyword":"INFO","color":"#aabbcc"}]}""");
+            Assert.Contains(preview.Inlines!.OfType<Run>(), r => r.Text == "INFO");
             window.Click(window.Find<Button>("primary", window.Dialogs));
             window.Settle();
             Assert.Equal(Path.GetFileName(path), settings.HighlightSchemeFile);
@@ -90,8 +116,11 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
             window.Settle();
             var style = window.Find<ComboBox>("highlight-style", window.Dialogs);
             Assert.Equal(0, style.SelectedIndex);
+            var sample = window.Find<TextBlock>("highlight-preview", window.Dialogs);
+            Assert.Contains(sample.Inlines!.OfType<Run>(), r => r.Text == "ERROR" && r.Background is not null);
             style.SelectedIndex = 1;
             Assert.Equal("#ff5555 error", window.Find<TextBox>("highlights", window.Dialogs).Text);
+            Assert.Contains(sample.Inlines!.OfType<Run>(), r => r.Text == "ERROR" && r.Foreground is not null && r.Background is null);
             Assert.False(AppServices.Appearance.HighlightText);
             window.Click(window.Find<Button>("primary", window.Dialogs));
             window.Settle();
