@@ -247,13 +247,16 @@ public static class AppServices
         }
     }
 
-    public static TerminalAppearance Appearance => new(
+    public static TerminalAppearance Appearance =>
+        AppearanceFor(TerminalTheme.Named(Settings.FollowSystemTheme && !SystemIsDark ? Settings.LightTheme : Settings.Theme));
+
+    private static TerminalAppearance AppearanceFor(TerminalTheme theme) => new(
         Settings.FontSize,
         Settings.Ligatures,
-        TerminalTheme.Named(Settings.FollowSystemTheme && !SystemIsDark ? Settings.LightTheme : Settings.Theme),
+        theme,
         Settings.CopyOnSelect,
         Settings.RightClickPaste,
-        OutputScheme?.Rules ?? (_highlights ??= CompileHighlights()),
+        OutputScheme?.Resolve(theme) ?? (_highlights ??= CompileHighlights()),
         Settings.FontFamily,
         Settings.ScrollbackLines,
         Settings.CursorShape,

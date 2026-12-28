@@ -4,11 +4,21 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Elio.Connections;
 using Elio.Core;
+using Elio.Terminal;
 
 namespace Elio.UI.Terminal;
 
 /// <summary>A missing list uses the rules from Settings. An empty list matches nothing.</summary>
-internal sealed record HighlightScheme(string FileName, string Name, IReadOnlyList<(Regex Pattern, uint Color)>? Rules);
+internal sealed record HighlightScheme(string FileName, string Name, IReadOnlyList<(Regex Pattern, uint Color, int Ansi)>? Rules)
+{
+    // Changing the theme only changes the colors. The file and the compiled patterns stay the same.
+    public IReadOnlyList<(Regex Pattern, uint Color)>? Resolve(TerminalTheme theme)
+    {
+        // Some themes use one of their ANSI colors as the background.
+        uint Ink(int index) => theme.Ansi[index] == theme.Background ? theme.Foreground : theme.Ansi[index];
+        return Rules?.Select(r => (r.Pattern, r.Ansi < 0 ? r.Color : Ink(r.Ansi))).ToArray();
+    }
+}
 
 internal static class HighlightSchemes
 {
@@ -79,7 +89,7 @@ internal static class HighlightSchemes
                 throw new InvalidDataException(L.T("Use a rules array with at most {0} entries.", MostRules));
 
             // Check the whole file before replacing the rules in use.
-            var compiled = new List<(Regex, uint)>(rules.GetArrayLength());
+            var compiled = new List<(Regex, uint, int)>(rules.GetArrayLength());
             foreach (JsonElement rule in rules.EnumerateArray()) compiled.Add(Rule(rule, compiled.Count + 1));
             return new(fileName, name, compiled);
         }
@@ -89,7 +99,7 @@ internal static class HighlightSchemes
         }
     }
 
-    private static (Regex, uint) Rule(JsonElement rule, int number)
+    private static (Regex, uint, int) Rule(JsonElement rule, int number)
     {
         InvalidDataException BadRule() => new(L.T("Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.", number));
         if (rule.ValueKind != JsonValueKind.Object || rule.EnumerateObject().Any(p => p.Name is not ("keyword" or "regex" or "color" or "caseSensitive")))
@@ -106,14 +116,16 @@ internal static class HighlightSchemes
         string text = pattern.GetString()!;
         if (string.IsNullOrWhiteSpace(text) || text.Length > LongestPattern)
             throw new InvalidDataException(L.T("Rule {0} needs a pattern of 1 to {1} characters.", number, LongestPattern));
-        if (!TryColor(color.GetString()!, out uint rgb))
-            throw new InvalidDataException(L.T("Use a color in #RRGGBB format for rule {0}.", number));
+        string value = color.GetString()!;
+        int ansi = TerminalThemeFile.AnsiIndex(value);
+        if (!TryColor(value, out uint rgb) && ansi < 0)
+            throw new InvalidDataException(L.T("Use a theme color name or #RRGGBB for rule {0}.", number));
 
         var options = RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
         if (sensitive.ValueKind != JsonValueKind.True) options |= RegexOptions.IgnoreCase;
         try
         {
-            return (new Regex(literal ? Regex.Escape(text) : text, options, MatchTimeout), rgb);
+            return (new Regex(literal ? Regex.Escape(text) : text, options, MatchTimeout), rgb, ansi);
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
         {

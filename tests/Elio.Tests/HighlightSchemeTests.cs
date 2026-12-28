@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Elio.UI.Terminal;
+using Elio.Terminal;
 
 namespace Elio.Tests;
 
@@ -58,6 +59,29 @@ public sealed class HighlightSchemeTests
         string json = """{"rules":[{"keyword":"ok","color":"#112233"},""" + rule + "]}";
         InvalidDataException problem = Assert.Throws<InvalidDataException>(() => Parse(json));
         Assert.Contains("2", problem.Message);
+    }
+
+    [Fact]
+    public void OnlyNamedColorsFollowTheTheme()
+    {
+        var scheme = Parse("""
+            { "rules": [
+              { "keyword":"one", "color":"red" },
+              { "keyword":"two", "color":"brightYellow" },
+              { "keyword":"three", "color":"#F7768E" }
+            ] }
+            """);
+        var dark = scheme.Resolve(TerminalTheme.Default)!;
+        var light = scheme.Resolve(TerminalTheme.Named("Elio Light"))!;
+        Assert.Same(dark[0].Pattern, light[0].Pattern);
+        Assert.Equal(0xF7768Eu, dark[0].Color);
+        Assert.Equal(0xCF222Eu, light[0].Color);
+        Assert.Equal(0x633C01u, light[1].Color);
+        Assert.Equal(dark[2].Color, light[2].Color);
+        var sameRed = TerminalTheme.Default with { Background = dark[0].Color };
+        Assert.Equal(sameRed.Foreground, scheme.Resolve(sameRed)![0].Color);
+        Assert.Equal(dark[2].Color, scheme.Resolve(sameRed)![2].Color);
+        Assert.Throws<InvalidDataException>(() => Parse("""{"rules":[{"keyword":"x","color":"unknown"}]}"""));
     }
 
     [Fact]
