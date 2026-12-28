@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-28
+
 ### Added
 
 - The edge of the server list can be dragged to make the list wider or narrower. A double click on it brings the usual width back.
@@ -459,7 +461,8 @@ The first release: a terminal and SSH client for Windows, macOS, Linux, iOS and 
 - Localtonet devices in the sidebar, reached without opening a port.
 - An MCP server (`elio --mcp`) for AI tools, plugins, 20 languages, keyboard shortcuts that can be changed, and a layout for phones with an app lock.
 
-[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/localtonet/elio/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/localtonet/elio/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/localtonet/elio/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/localtonet/elio/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/localtonet/elio/compare/v0.5.0...v0.5.1
