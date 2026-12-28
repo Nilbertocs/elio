@@ -1178,7 +1178,7 @@ public sealed partial class DialogHost : Panel
 
         void Submit(Action? next = null)
         {
-            if (!output.TryStore(settings)) return;
+            string? highlightProblem = output.StoreIfValid(settings);
             next?.Invoke();
             settings.Theme = themes[Math.Max(0, theme.SelectedIndex)];
             settings.Language = language.SelectedIndex <= 0 ? null : L.Languages[language.SelectedIndex - 1].Code;
@@ -1228,6 +1228,7 @@ public sealed partial class DialogHost : Panel
             if (highlights.Text != originalHighlights) settings.Highlights = ReadHighlights(highlights);
             settings.Triggers = (triggers.Text ?? string.Empty).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
             result.TrySetResult(true);
+            if (highlightProblem is not null) _ = ShowMessageAsync(L.T("Output highlighting"), highlightProblem);
         }
 
         save.Click += (_, _) => Submit();

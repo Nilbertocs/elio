@@ -32,8 +32,16 @@ public partial class MainView
 
             using IStorageFile file = files[0];
             await using Stream source = await file.OpenReadAsync();
-            HighlightScheme scheme = await CopyHighlightSchemeAsync(file.Name, source);
-            message = L.T("Added {0}. Choose it under Output highlighting in Settings.", scheme.Name);
+            bool replacing = false;
+            HighlightScheme? scheme = await CopyHighlightSchemeAsync(file.Name, source, async name =>
+            {
+                replacing = await Dialogs.ConfirmAsync(title, L.T("A highlight scheme file called \"{0}\" already exists. Replace it?", name), L.T("Replace"));
+                return replacing;
+            });
+            if (scheme is null) return;
+            message = replacing
+                ? L.T("Replaced {0}. Save under Output highlighting in Settings to apply the changes.", scheme.FileName)
+                : L.T("Added {0}. Choose it under Output highlighting in Settings.", scheme.Name);
         }
         catch (Exception ex) when (HighlightSchemes.FileProblem(ex))
         {
@@ -42,7 +50,8 @@ public partial class MainView
         await Dialogs.ShowMessageAsync(title, message);
     }
 
-    internal static async Task<HighlightScheme> CopyHighlightSchemeAsync(string fileName, Stream source)
+    internal static async Task<HighlightScheme?> CopyHighlightSchemeAsync(string fileName, Stream source,
+        Func<string, Task<bool>>? confirmReplace = null)
     {
         // A file picker can return a stream without a length. Read one byte beyond the limit to detect a larger file.
         var buffer = new byte[HighlightSchemes.MaxBytes + 1];
@@ -50,15 +59,19 @@ public partial class MainView
         ReadOnlyMemory<byte> data = buffer.AsMemory(0, count);
         HighlightScheme scheme = HighlightSchemes.Parse(fileName, data);
 
-        // Only a complete file should appear in Settings. A file added in the meantime must not be replaced.
         string folder = HighlightSchemes.Folder;
+        string destination = Path.Combine(folder, scheme.FileName);
+        bool replace = File.Exists(destination) && confirmReplace is not null;
+        if (replace && !await confirmReplace!(scheme.FileName)) return null;
+
+        // Publish only a complete, validated file. Never overwrite without confirmation.
         PrivateFiles.CreateDirectory(folder);
         string temporary = Path.Combine(folder, Path.GetRandomFileName());
         FileStream copy = PrivateFiles.Open(temporary, FileMode.CreateNew);
         try
         {
             await using (copy) await copy.WriteAsync(data);
-            File.Move(temporary, Path.Combine(folder, scheme.FileName));
+            File.Move(temporary, destination, overwrite: replace);
         }
         catch
         {

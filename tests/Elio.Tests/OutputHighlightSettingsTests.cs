@@ -19,14 +19,17 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
         Assert.False(old!.HighlightText);
     }
 
-    [Fact]
-    public void AFileReplacesTheRulesOnlyWhileSelectedAndABadEditDoesNotReplaceIt() => app.Run(window =>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnUnavailableSchemeDoesNotStopSavingOtherSettings(bool missing) => app.Run(window =>
     {
         AppSettings settings = AppServices.Settings;
         var rules = settings.Highlights;
         bool text = settings.HighlightText;
         string? file = settings.HighlightSchemeFile;
         var active = AppServices.OutputScheme;
+        double fontSize = settings.FontSize;
         Directory.CreateDirectory(HighlightSchemes.Folder);
         string path = Path.Combine(HighlightSchemes.Folder, Guid.NewGuid() + ".json");
         try
@@ -44,7 +47,7 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
             Assert.DoesNotContain("Text to highlight (one per line: #ff5555 error)", WindowDriver.Texts(window.Dialogs));
             var hint = window.Find<TextBlock>("highlight-hint", window.Dialogs);
             Assert.Contains(Path.GetFileName(path), hint.Text);
-            Assert.Contains("Rules: 1", hint.Text);
+            Assert.Equal(L.T("{0} · Rules: {1}\nUsing the rules in this file.", Path.GetFileName(path), 1), hint.Text);
             var preview = window.Find<TextBlock>("highlight-preview", window.Dialogs);
             Assert.Contains(preview.Inlines!.OfType<Run>(), r => r.Text == "HTTP"
                 && r.Foreground is ISolidColorBrush b && b.Color == Color.FromRgb(0xaa, 0xbb, 0xcc));
@@ -76,12 +79,19 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
             _ = window.View.ShowSettingsAsync();
             window.Settle();
             Assert.Empty(window.All<TextBox>("highlights", window.Dialogs));
-            File.WriteAllText(path, """{"rules":[{"regex":"(","color":"#ff0000"}]}""");
+            if (missing) File.Delete(path);
+            else File.WriteAllText(path, """{"rules":[{"regex":"(","color":"#ff0000"}]}""");
+            window.Find<TextBox>("size", window.Dialogs).Text = "19";
             window.Click(window.Find<Button>("primary", window.Dialogs));
             window.Settle();
-            Assert.True(window.Dialogs.IsVisible);
-            Assert.Contains("1", window.Find<TextBlock>("highlight-error", window.Dialogs).Text);
+            Assert.Contains(WindowDriver.Texts(window.Dialogs), x => x.Contains(Path.GetFileName(path)));
+            Assert.Equal(Path.GetFileName(path), settings.HighlightSchemeFile);
+            Assert.Equal(19d, WindowDriver.Saved<AppSettings>("SettingsStore").FontSize);
             Assert.Equal(0xaabbccu, Assert.Single(AppServices.Appearance.Highlights).Color);
+            window.Click(window.Find<Button>("primary", window.Dialogs));
+            window.Settle();
+            _ = window.View.ShowSettingsAsync();
+            window.Settle();
             window.Find<ComboBox>("highlight-style", window.Dialogs).SelectedIndex = 0;
             Assert.Equal("#112233 old", window.Find<TextBox>("highlights", window.Dialogs).Text);
             window.Click(window.Find<Button>("primary", window.Dialogs));
@@ -96,6 +106,7 @@ public sealed class OutputHighlightSettingsTests(WindowFixture app)
             settings.HighlightText = text;
             settings.HighlightSchemeFile = file;
             AppServices.OutputScheme = active;
+            settings.FontSize = fontSize;
             AppServices.SaveSettings();
             File.Delete(path);
         }

@@ -159,18 +159,15 @@ public sealed partial class DialogHost
             _preview.Inlines = runs;
         }
 
-        public bool TryStore(AppSettings settings)
+        public string? StoreIfValid(AppSettings settings)
         {
             // An editor may have changed the file while Settings was open.
-            if (!TryRead(out var selected))
-            {
-                _problem.BringIntoView();
-                return false;
-            }
+            // A broken scheme must not prevent saving unrelated settings.
+            if (!TryRead(out var selected)) return _problem.Text;
             settings.HighlightText = _style.SelectedIndex == 1;
             settings.HighlightSchemeFile = selected?.FileName;
             AppServices.OutputScheme = selected;
-            return true;
+            return null;
         }
     }
 }

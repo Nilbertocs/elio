@@ -597,6 +597,8 @@
   "Output highlighting": "输出高亮",
   "Import a highlight scheme": "导入高亮方案",
   "The file picker is unavailable.": "无法使用文件选择器。",
+  "A highlight scheme file called \"{0}\" already exists. Replace it?": "高亮方案文件「{0}」已存在。要替换吗？",
+  "Replaced {0}. Save under Output highlighting in Settings to apply the changes.": "已替换 {0}。请在设置的「输出高亮」中保存以应用更改。",
   "Added {0}. Choose it under Output highlighting in Settings.": "已添加 {0}。请在设置的“输出高亮”中选择该方案。",
   "Uses the rules in Text to highlight. Add JSON files to highlight-schemes in Elio's data folder.": "使用“要高亮的文本”中的规则。可将 JSON 文件放入 Elio 数据目录下的 highlight-schemes 文件夹。",
   "{0} · Uses the rules in Text to highlight.": "{0} · 使用“要高亮的文本”中的规则。",
