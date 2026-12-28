@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- On Linux, keys such as ü, ö and ä on a German keyboard arrived as `[`, `;` and `'` in programs that use the Kitty keyboard protocol, such as Claude Code.
+
 ## [0.5.3] - 2026-12-28
 
 ### Added
