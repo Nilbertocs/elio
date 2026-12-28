@@ -98,7 +98,7 @@ On macOS the shortcuts in this document use `Cmd` in place of `Ctrl`, with the f
 - Font size, ligatures, emoji and complex scripts; JetBrains Mono ships with the app so it looks the same everywhere. **Font** in Settings changes it to any fixed-width font installed on the computer; a bold or italic the font does not have is drawn from the regular one, and JetBrains Mono fills in the characters it lacks.
 - **Cursor shape** in Settings makes the terminal's cursor a block, a bar or an underline, and **Blink the cursor** makes it blink. A program that asks for a cursor of its own, as editors do for their modes, still gets it, and when it lets go the cursor is yours again.
 - **Opacity of the terminal's background** in Settings: below 100 percent, what is behind the window shows through the terminal's background, while text, pictures and the cursor stay solid and the rest of the window stays as it is. From 30 to 100 percent, on desktops that can show a window that way; not on a phone.
-- Keyword highlighting: list a color and a word per line under **Text to highlight** in Settings.
+- Under **Text to highlight** in Settings, list a color and a regular expression per line, for example `#ff5555 error`. **Output highlighting** colors the **Background** by default. Choose **Text color** to color the matching text instead.
 
 ![Elio on a Linux desktop: the wallpaper shows through the terminal, and while another program is in front, a notification of the system shows a line with a watched word](docs/screenshots/terminal-look-dark.webp)
 

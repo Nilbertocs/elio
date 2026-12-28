@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Output highlighting** in Settings can color the text that matches a rule. The background stays the default.
+
 ## [0.5.3] - 2026-12-28
 
 ### Added
