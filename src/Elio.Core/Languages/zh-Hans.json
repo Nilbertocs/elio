@@ -1685,5 +1685,20 @@
   "{0} is a Mac, and Macs do not use Remote Desktop. Elio shows a Mac's screen in another way.": "{0} 是一台 Mac，而 Mac 不使用远程桌面。Elio 会用另一种方式显示 Mac 的屏幕。",
   "{0} is a Mac, and Macs do not use Remote Desktop. Elio can show a Mac's screen only on Windows and Android, so far.": "{0} 是一台 Mac，而 Mac 不使用远程桌面。目前 Elio 只能在 Windows 和 Android 上显示 Mac 的屏幕。",
   "Windows takes a new layout when you sign in. Programs you left open there keep the old one until you sign out.": "Windows 会在您登录时采用新的布局。留在那里没有关闭的程序会保持旧布局，直到您注销。",
-  "Remote Desktop needs the ALSA sound library, which is not installed. Install the libasound2t64 package (libasound2 on older systems, alsa-lib on Fedora and Arch Linux) and connect again.": "远程桌面需要 ALSA 声音库，但尚未安装。请安装 libasound2t64 软件包（在较旧的系统上为 libasound2，在 Fedora 和 Arch Linux 上为 alsa-lib），然后重新连接。"
+  "Remote Desktop needs the ALSA sound library, which is not installed. Install the libasound2t64 package (libasound2 on older systems, alsa-lib on Fedora and Arch Linux) and connect again.": "远程桌面需要 ALSA 声音库，但尚未安装。请安装 libasound2t64 软件包（在较旧的系统上为 libasound2，在 Fedora 和 Arch Linux 上为 alsa-lib），然后重新连接。",
+  "Show the menu": "显示菜单",
+  "Copy the selection, or paste when nothing is selected": "复制所选文本，未选中文本时粘贴",
+  "Right click": "右键单击",
+  "Reload": "重新加载",
+  "Import sessions from MyXterm": "从 MyXterm 导入会话",
+  "No compatible sessions found.": "未找到兼容的会话。",
+  "New": "新增",
+  "Skip (already saved as {0})": "跳过（已另存为 {0}）",
+  "Found {0} sessions. Existing servers and unsupported settings will be skipped. Check login and routing settings before connecting.": "找到 {0} 个会话。将跳过现有服务器和不支持的设置。连接前请检查登录和路由设置。",
+  "Export SSH sessions": "导出 SSH 会话",
+  "Choose a file format.": "选择文件格式。",
+  "Export {0} direct SSH sessions? {1} skipped. Only names, addresses, ports, usernames and supported folders are included. Passwords, keys and other settings stay here.": "导出 {0} 个直连 SSH 会话？已跳过 {1} 个。仅包含名称、地址、端口、用户名及支持的文件夹。密码、密钥和其他设置保留在本地。",
+  "PuTTY has no folders. Applying the registry file can change existing sessions with the same names.": "PuTTY 不支持文件夹。导入注册表文件可能会修改现有的同名会话。",
+  "Export": "导出",
+  "Use #RRGGBB for scheme color {0}.": "请使用 #RRGGBB 格式指定方案颜色 {0}。"
 }
