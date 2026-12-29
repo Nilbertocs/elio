@@ -11,7 +11,7 @@ namespace Elio.UI;
 public partial class MainView
 {
     // Names of products, the same in every language. They are what someone types into the palette to find the import.
-    private const string ImportSources = "OpenSSH · PuTTY · WinSCP · FileZilla · mRemoteNG · MobaXterm · RDP · Ansible · CSV · DigitalOcean · AWS · Azure · Google Cloud · Hetzner · Linode · Vultr · Tailscale · Proxmox";
+    private const string ImportSources = "OpenSSH · PuTTY · WinSCP · FileZilla · mRemoteNG · MobaXterm · MyXterm · RDP · Ansible · CSV · DigitalOcean · AWS · Azure · Google Cloud · Hetzner · Linode · Vultr · Tailscale · Proxmox";
 
     // Where the vault keeps cloud credentials, for those who asked it to. They are this device's own and never synced.
     private const string DigitalOceanVaultName = "import.digitalocean";
@@ -33,15 +33,16 @@ public partial class MainView
         };
         if (OperatingSystem.IsWindows())
         {
-            items.Add(new(L.T("Import PuTTY sessions"), null, () => ShowImportResult(L.T("PuTTY import"), HostList.ImportPutty)));
+            items.Add(new(L.T("Import PuTTY sessions"), null, () => _ = PreviewPuttyAsync()));
             items.Add(new(L.T("Import sites from WinSCP"), null, () => ShowImportResult(L.T("WinSCP import"), HostList.ImportWinScp)));
         }
 
-        // Beside each of the next five stands the file to pick, under the name its own program gives it.
+        items.Add(new(L.T("Import PuTTY sessions"), ".reg", () => _ = ImportTextFileAsync(L.T("PuTTY import"), (text, _) => HostImport.FromPuttyFile(text), preview: true)));
+        items.Add(new(L.T("Import sessions from MyXterm"), "sessions.toml", () => _ = ImportTextFileAsync(L.T("Import sessions from MyXterm"), (text, _) => HostImport.FromMyXterm(text), preview: true)));
         items.Add(new(L.T("Import sites from a WinSCP file"), "WinSCP.ini", () => _ = ImportTextFileAsync(L.T("Import sites from a WinSCP file"), (text, _) => HostImport.FromWinScpIni(text))));
         items.Add(new(L.T("Import sites from FileZilla"), "sitemanager.xml", () => _ = ImportTextFileAsync(L.T("Import sites from FileZilla"), (text, _) => HostImport.FromFileZilla(text))));
         items.Add(new(L.T("Import connections from mRemoteNG"), "confCons.xml", () => _ = ImportTextFileAsync(L.T("Import connections from mRemoteNG"), (text, _) => HostImport.FromMRemoteNg(text))));
-        items.Add(new(L.T("Import sessions from MobaXterm"), "MobaXterm.ini · .mxtsessions", () => _ = ImportTextFileAsync(L.T("Import sessions from MobaXterm"), (text, _) => HostImport.FromMobaXterm(text))));
+        items.Add(new(L.T("Import sessions from MobaXterm"), "MobaXterm.ini · .mxtsessions", () => _ = ImportTextFileAsync(L.T("Import sessions from MobaXterm"), (text, _) => HostImport.FromMobaXterm(text), preview: true)));
         items.Add(new(L.T("Import Remote Desktop files"), ".rdp", () => _ = ImportTextFileAsync(L.T("Import Remote Desktop files"), HostImport.FromRdpFile, many: true)));
         items.Add(new(L.T("Import an Ansible inventory"), "INI · YAML", () => _ = ImportTextFileAsync(L.T("Import an Ansible inventory"), HostImport.FromAnsibleInventory)));
         items.Add(new(L.T("Import a CSV or TSV file"), L.T("Columns: name, host, port, user, group, tags"), () => _ = ImportTextFileAsync(L.T("Import a CSV or TSV file"), (text, _) => HostImport.FromCsv(text))));
@@ -62,10 +63,38 @@ public partial class MainView
         if (await Dialogs.ChooseAsync(items, L.T("Where to import servers from")) is PaletteItem chosen) chosen.Run();
     }
 
+    private async Task PreviewPuttyAsync()
+    {
+        string title = L.T("PuTTY import");
+        try
+        {
+            var library = new HostLibrary { Hosts = HostImport.FromPutty() };
+            if (await ConfirmSessionsAsync(title, library))
+                await Dialogs.ShowMessageAsync(title, L.T("{0} new servers added.", HostList.Merge(library.Hosts)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await Dialogs.ShowMessageAsync(title, ErrorText.Of(ex));
+        }
+    }
+
+    private async Task<bool> ConfirmSessionsAsync(string title, HostLibrary library)
+    {
+        if (library.Hosts.Count == 0)
+        {
+            await Dialogs.ShowMessageAsync(title, L.T("No compatible sessions found."));
+            return false;
+        }
+        var rows = HostImport.PreviewSessions(AppServices.Library, library);
+        if (!await Dialogs.PreviewSessionsAsync(title, rows)) return false;
+        library.Hosts = rows.Where(r => r.Existing is null).Select(r => r.Host).ToList();
+        return library.Hosts.Count > 0;
+    }
+
     /// <summary>Asks for a file, reads servers out of its text, and adds the ones that are not here yet.</summary>
     /// <param name="read">Turns the file's text into servers and groups. It is given the file's name as well.</param>
     /// <param name="many">Whether several files may be picked at once, for a kind of file that holds one server each.</param>
-    private async Task ImportTextFileAsync(string title, Func<string, string, HostLibrary> read, bool many = false)
+    private async Task ImportTextFileAsync(string title, Func<string, string, HostLibrary> read, bool many = false, bool preview = false)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage) return;
 
@@ -102,6 +131,8 @@ public partial class MainView
                 refused.Add(file.Name);
             }
         }
+
+        if (preview && all is not null && !await ConfirmSessionsAsync(title, all)) return;
 
         // One file that was refused is explained. Among several, the ones that were read are what matters, and the rest are named.
         string note = files.Count == 1 && failure is not null ? failure : L.T("{0} new servers added.", all is null ? 0 : HostList.Merge(all));
@@ -224,4 +255,30 @@ public partial class MainView
         string note = found.Hosts.Count == 0 ? L.T("{0} has no servers to import.", title) : L.T("{0} new servers added.", HostList.Merge(found));
         await Dialogs.ShowMessageAsync(title, note);
     }
+}
+
+public sealed partial class DialogHost
+{
+    internal Task<bool> PreviewSessionsAsync(string title, IReadOnlyList<(HostEntry Host, string? Existing)> rows) => Enqueue(false, result =>
+    {
+        var accept = MakeButton(L.T("Import"), primary: true);
+        var cancel = MakeButton(L.T("Cancel"), primary: false);
+        accept.Click += (_, _) => result.TrySetResult(true);
+        cancel.Click += (_, _) => result.TrySetResult(false);
+        accept.IsEnabled = rows.Any(r => r.Existing is null);
+        var list = new ListBox
+        {
+            MaxHeight = 280,
+            ItemsSource = rows.Select(row =>
+            {
+                HostEntry h = row.Host;
+                string status = row.Existing is null ? L.T("New") : L.T("Skip (already saved as {0})", row.Existing);
+                return $"{status}  ·  {h.Name}  ·  {h.Kind}  ·  {(h.User.Length > 0 ? h.User + "@" : "")}{h.Address}:{h.Port}";
+            }).ToList()
+        };
+        return Frame(title, new StackPanel
+        {
+            Spacing = 8, Children = { Paragraph(L.T("Found {0} sessions. Existing servers and unsupported settings will be skipped. Check login and routing settings before connecting.", rows.Count)), list }
+        }, cancel, accept);
+    });
 }
