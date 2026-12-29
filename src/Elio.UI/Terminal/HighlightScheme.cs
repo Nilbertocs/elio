@@ -73,8 +73,17 @@ internal static class HighlightSchemes
                 AllowDuplicateProperties = false, AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip
             });
             JsonElement root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || root.GetPropertyCount() == 0
-                || root.EnumerateObject().Any(p => p.Name is not ("name" or "rules"))) throw new JsonException();
+            if (root.ValueKind != JsonValueKind.Object || root.GetPropertyCount() == 0) throw new JsonException();
+
+            var colors = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (JsonProperty property in root.EnumerateObject())
+            {
+                if (property.Name is "name" or "rules") continue;
+                if (string.IsNullOrWhiteSpace(property.Name) || property.Name.StartsWith('#')
+                    || property.Value.ValueKind != JsonValueKind.String || !TryColor(property.Value.GetString()!, out _))
+                    throw new InvalidDataException(L.T("Use #RRGGBB for scheme color {0}.", property.Name));
+                colors.Add(property.Name, property.Value.GetString()!);
+            }
 
             string name = Path.GetFileNameWithoutExtension(fileName);
             if (root.TryGetProperty("name", out JsonElement title))
@@ -90,7 +99,7 @@ internal static class HighlightSchemes
 
             // Check the whole file before replacing the rules in use.
             var compiled = new List<(Regex, uint, int)>(rules.GetArrayLength());
-            foreach (JsonElement rule in rules.EnumerateArray()) compiled.Add(Rule(rule, compiled.Count + 1));
+            foreach (JsonElement rule in rules.EnumerateArray()) compiled.Add(Rule(rule, compiled.Count + 1, colors));
             return new(fileName, name, compiled);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
@@ -99,7 +108,7 @@ internal static class HighlightSchemes
         }
     }
 
-    private static (Regex, uint, int) Rule(JsonElement rule, int number)
+    private static (Regex, uint, int) Rule(JsonElement rule, int number, Dictionary<string, string> colors)
     {
         InvalidDataException BadRule() => new(L.T("Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.", number));
         if (rule.ValueKind != JsonValueKind.Object || rule.EnumerateObject().Any(p => p.Name is not ("keyword" or "regex" or "color" or "caseSensitive")))
@@ -116,7 +125,7 @@ internal static class HighlightSchemes
         string text = pattern.GetString()!;
         if (string.IsNullOrWhiteSpace(text) || text.Length > LongestPattern)
             throw new InvalidDataException(L.T("Rule {0} needs a pattern of 1 to {1} characters.", number, LongestPattern));
-        string value = color.GetString()!;
+        string value = colors.GetValueOrDefault(color.GetString()!, color.GetString()!);
         int ansi = TerminalThemeFile.AnsiIndex(value);
         if (!TryColor(value, out uint rgb) && ansi < 0)
             throw new InvalidDataException(L.T("Use a theme color name or #RRGGBB for rule {0}.", number));

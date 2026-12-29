@@ -62,6 +62,14 @@ public sealed class HighlightSchemeTests
     }
 
     [Fact]
+    public void SchemeColorsResolveBeforeThemeColors()
+    {
+        var scheme = Parse("""{"success":"#62E5CC","rules":[{"keyword":"201","color":"success"}]}""");
+        Assert.Equal(0x62E5CCu, Assert.Single(scheme.Resolve(TerminalTheme.Default)!).Color);
+        Assert.Throws<InvalidDataException>(() => Parse("""{"error":"invalid","rules":[]}"""));
+    }
+
+    [Fact]
     public void OnlyNamedColorsFollowTheTheme()
     {
         var scheme = Parse("""

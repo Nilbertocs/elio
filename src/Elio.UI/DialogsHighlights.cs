@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Elio.Core;
 using Elio.Terminal;
 using Elio.UI.Terminal;
@@ -38,6 +39,20 @@ public sealed partial class DialogHost
             _hint.Tag = "highlight-hint";
             View = Field(L.T("Output highlighting"), _style);
             View.Spacing = 5;
+            var reload = new Button { Content = L.T("Reload") };
+            reload.Click += (_, _) => Reload(FileName, _style.SelectedIndex == 1);
+            var open = new Button { Content = L.T("Open folder"), IsVisible = !AppServices.MobileLayout };
+            open.Click += async (_, _) =>
+            {
+                try
+                {
+                    PrivateFiles.CreateDirectory(HighlightSchemes.Folder);
+                    if (TopLevel.GetTopLevel(open) is { } top)
+                        await top.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(HighlightSchemes.Folder));
+                }
+                catch (Exception ex) when (HighlightSchemes.FileProblem(ex)) { ShowError(ex.Message); }
+            };
+            View.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { reload, open } });
             View.Children.Add(_hint);
             View.Children.Add(_problem);
             View.Children.Add(_rulesField);
