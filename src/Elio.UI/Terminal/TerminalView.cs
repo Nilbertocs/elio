@@ -28,6 +28,8 @@ namespace Elio.UI.Terminal;
 /// <param name="LineNumbers">Whether the number of each line stands beside it.</param>
 public sealed record TerminalAppearance(double FontSize, bool Ligatures, TerminalTheme Theme, bool CopyOnSelect, RightClickAction RightClick, IReadOnlyList<(Regex Pattern, uint Color)> Highlights, string? FontFamily = null, int ScrollbackLines = AppSettings.DefaultScrollbackLines, TerminalCursor CursorShape = TerminalCursor.Block, bool CursorBlink = false, double BackgroundOpacity = 1, bool LineTimes = false, bool LineNumbers = false)
 {
+    public bool HighlightText { get; init; }
+
     public static TerminalAppearance Default { get; } = new(14, true, TerminalTheme.Default, false, RightClickAction.ShowMenu, []);
 }
 
@@ -736,7 +738,8 @@ public sealed class TerminalView : Control
     private void CreateRenderer()
     {
         double scale = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-        _renderer = new TerminalRenderer(TerminalFonts.For(scale, _appearance.FontSize, _appearance.FontFamily), _appearance.Ligatures, _appearance.Highlights, _appearance.Theme.SelectionBackground);
+        _renderer = new TerminalRenderer(TerminalFonts.For(scale, _appearance.FontSize, _appearance.FontFamily), _appearance.Ligatures, _appearance.Highlights,
+            _appearance.Theme.SelectionBackground, _appearance.HighlightText, _appearance.Theme.Foreground);
         _renderer.BackgroundAlpha = (float)SeeThrough.AlphaFor(this, _appearance.BackgroundOpacity);
         _gutter = _appearance.LineTimes || _appearance.LineNumbers ? new LineGutter(_renderer.Fonts, _appearance.LineTimes, _appearance.LineNumbers) : null;
     }

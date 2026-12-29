@@ -32,6 +32,8 @@ public sealed class SyncedSettingsTests
         nameof(AppSettings.EditorFontSize),
         nameof(AppSettings.ScrollbackLines),
         nameof(AppSettings.BackgroundOpacity),
+        nameof(AppSettings.HighlightText),
+        nameof(AppSettings.HighlightSchemeFile),
         nameof(AppSettings.AiPanelWidth),
         nameof(AppSettings.ServerListWidth),
         nameof(AppSettings.DownloadLimitKb),

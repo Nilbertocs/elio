@@ -842,6 +842,8 @@ public sealed class AppSettings : IVersionedFile
     /// <summary>Whether the window drops down from the top of the screen when summoned.</summary>
     public bool SummonFromTop { get; set; }
     public List<HighlightRule> Highlights { get; set; } = [];
+    public bool HighlightText { get; set; }
+    public string? HighlightSchemeFile { get; set; }
 
     /// <summary>
     /// Words or regular expressions to watch every terminal's output for. A line that matches marks its tab and asks
