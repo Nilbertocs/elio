@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Import a highlight scheme** in the command palette adds a JSON file with its own colors, keywords and regular expressions to **Output highlighting**.
 - A **Right click** choice in Settings, with **Copy the selection, or paste when nothing is selected**. It works as in Windows Terminal: a right click on a selection copies it and clears it, and a right click with nothing selected pastes. It works with or without **Copy on select**. Programs that take the mouse, such as tmux or vim, still get the click. **Paste with right click** is now part of this choice, and nothing changes for the settings you have.
 
+### Fixed
+
+- Spanish translations now stay consistent in tone and wording, fixing mistakes in certificate authority help, exit codes, tmux messages, Mac screen setup, and file extraction notices.
+
 ## [0.5.4] - 2026-12-28
 
 ### Added
