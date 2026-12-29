@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Kanuni {0} inahitaji keyword au regex na rangi. Thamani ya kimantiki caseSensitive ni ya hiari.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Muundo wa kanuni {0} unahitaji herufi 1 hadi {1}.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Tumia jina la rangi ya mandhari au #RRGGBB kwa kanuni {0}.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "Muundo wa kanuni {0} si halali au hautumiki. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "Muundo wa kanuni {0} si halali au hautumiki. {1}",
+  "Import sessions from WindTerm": "Ingiza vikao kutoka WindTerm",
+  "Import connections from FinalShell": "Ingiza miunganisho kutoka FinalShell",
+  "Choose the {0} folder": "Chagua folda ya {0}",
+  "Import bookmarks from Electerm": "Ingiza alamisho kutoka Electerm",
+  "Import profiles from Tabby": "Ingiza wasifu kutoka Tabby",
+  "Import sessions from Xshell": "Ingiza vikao kutoka Xshell",
+  "Import sessions from a folder of Xshell": "Ingiza vikao kutoka folda ya Xshell",
+  "Import sessions from SecureCRT": "Ingiza vikao kutoka SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Ingiza vikao kutoka folda ya SecureCRT",
+  "That folder holds too much to be a list of servers.": "Folda hiyo ina vitu vingi mno kuwa orodha ya seva.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Faili hili lote limesimbwa fiche, kwa hivyo seva zilizomo haziwezi kusomwa. Katika Tabby, zima usimbaji fiche wa faili la mipangilio, kisha uliingize tena."
 }

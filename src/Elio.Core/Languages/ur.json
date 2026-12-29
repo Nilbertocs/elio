@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "اصول {0} کے لیے keyword یا regex اور رنگ درکار ہیں۔ بولین قدر caseSensitive اختیاری ہے۔",
   "Rule {0} needs a pattern of 1 to {1} characters.": "اصول {0} کے پیٹرن میں 1 سے {1} حروف ہونے چاہئیں۔",
   "Use a theme color name or #RRGGBB for rule {0}.": "اصول {0} کے لیے تھیم کے رنگ کا نام یا #RRGGBB استعمال کریں۔",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "اصول {0} کا پیٹرن غلط ہے یا اس کی معاونت نہیں ہے۔ {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "اصول {0} کا پیٹرن غلط ہے یا اس کی معاونت نہیں ہے۔ {1}",
+  "Import sessions from WindTerm": "WindTerm سے sessions امپورٹ کریں",
+  "Import connections from FinalShell": "FinalShell سے کنکشنز امپورٹ کریں",
+  "Choose the {0} folder": "{0} فولڈر منتخب کریں",
+  "Import bookmarks from Electerm": "Electerm سے بک مارکس امپورٹ کریں",
+  "Import profiles from Tabby": "Tabby سے پروفائلز امپورٹ کریں",
+  "Import sessions from Xshell": "Xshell سے sessions امپورٹ کریں",
+  "Import sessions from a folder of Xshell": "Xshell کے فولڈر سے sessions امپورٹ کریں",
+  "Import sessions from SecureCRT": "SecureCRT سے sessions امپورٹ کریں",
+  "Import sessions from a folder of SecureCRT": "SecureCRT کے فولڈر سے sessions امپورٹ کریں",
+  "That folder holds too much to be a list of servers.": "اس فولڈر میں اتنا کچھ ہے کہ یہ سرورز کی فہرست نہیں ہو سکتی۔",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "یہ فائل پوری کی پوری انکرپٹڈ ہے، اس لیے اس میں موجود سرورز پڑھے نہیں جا سکتے۔ Tabby میں سیٹنگز فائل کی انکرپشن آف کریں، اور پھر اسے دوبارہ امپورٹ کریں۔"
 }

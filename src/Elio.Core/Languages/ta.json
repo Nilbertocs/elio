@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "விதி {0} க்கு keyword அல்லது regex மற்றும் நிறம் தேவை. பூலியன் மதிப்பு caseSensitive விருப்பத்திற்குரியது.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "விதி {0} இன் பாங்கில் 1 முதல் {1} எழுத்துகள் இருக்க வேண்டும்.",
   "Use a theme color name or #RRGGBB for rule {0}.": "விதி {0} க்கு தீம் நிறத்தின் பெயர் அல்லது #RRGGBB பயன்படுத்தவும்.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "விதி {0} இன் பாங்கு தவறானது அல்லது ஆதரிக்கப்படவில்லை. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "விதி {0} இன் பாங்கு தவறானது அல்லது ஆதரிக்கப்படவில்லை. {1}",
+  "Import sessions from WindTerm": "WindTerm இலிருந்து sessions ஐ இறக்குமதி செய்",
+  "Import connections from FinalShell": "FinalShell இலிருந்து இணைப்புகளை இறக்குமதி செய்",
+  "Choose the {0} folder": "{0} கோப்புறையைத் தேர்ந்தெடுக்கவும்",
+  "Import bookmarks from Electerm": "Electerm இலிருந்து புத்தகக்குறிகளை இறக்குமதி செய்",
+  "Import profiles from Tabby": "Tabby இலிருந்து profiles ஐ இறக்குமதி செய்",
+  "Import sessions from Xshell": "Xshell இலிருந்து sessions ஐ இறக்குமதி செய்",
+  "Import sessions from a folder of Xshell": "Xshell கோப்புறையிலிருந்து sessions ஐ இறக்குமதி செய்",
+  "Import sessions from SecureCRT": "SecureCRT இலிருந்து sessions ஐ இறக்குமதி செய்",
+  "Import sessions from a folder of SecureCRT": "SecureCRT கோப்புறையிலிருந்து sessions ஐ இறக்குமதி செய்",
+  "That folder holds too much to be a list of servers.": "சேவையகங்களின் பட்டியலாக இருக்க அந்தக் கோப்புறையில் மிக அதிகம் உள்ளது.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "இந்தக் கோப்பு முழுவதுமாகக் குறியாக்கம் செய்யப்பட்டுள்ளதால், இதிலுள்ள சேவையகங்களைப் படிக்க முடியாது. Tabby இல் அமைப்புகள் கோப்பின் குறியாக்கத்தை அணைத்து, பிறகு மீண்டும் இறக்குமதி செய்யவும்."
 }

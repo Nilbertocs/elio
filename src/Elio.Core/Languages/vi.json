@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Quy tắc {0} cần keyword hoặc regex và màu. Giá trị logic caseSensitive là tùy chọn.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Mẫu của quy tắc {0} phải dài từ 1 đến {1} ký tự.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Dùng tên màu của chủ đề hoặc #RRGGBB cho quy tắc {0}.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "Mẫu của quy tắc {0} không hợp lệ hoặc không được hỗ trợ. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "Mẫu của quy tắc {0} không hợp lệ hoặc không được hỗ trợ. {1}",
+  "Import sessions from WindTerm": "Nhập phiên từ WindTerm",
+  "Import connections from FinalShell": "Nhập kết nối từ FinalShell",
+  "Choose the {0} folder": "Chọn thư mục {0}",
+  "Import bookmarks from Electerm": "Nhập dấu trang từ Electerm",
+  "Import profiles from Tabby": "Nhập hồ sơ từ Tabby",
+  "Import sessions from Xshell": "Nhập phiên từ Xshell",
+  "Import sessions from a folder of Xshell": "Nhập phiên từ một thư mục của Xshell",
+  "Import sessions from SecureCRT": "Nhập phiên từ SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Nhập phiên từ một thư mục của SecureCRT",
+  "That folder holds too much to be a list of servers.": "Thư mục đó chứa quá nhiều để là một danh sách máy chủ.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Tệp này được mã hóa toàn bộ nên không thể đọc các máy chủ trong đó. Trong Tabby, hãy tắt mã hóa tệp cài đặt, rồi nhập lại tệp."
 }

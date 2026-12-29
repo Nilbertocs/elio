@@ -32,6 +32,26 @@ public static partial class HostImport
         return rows;
     }
 
+    /// <summary>
+    /// What of a preview is to be added: the servers that are not here yet. One that is here already comes along as
+    /// well where a new one jumps through it, under its name here, so that merging takes it for the same server and
+    /// the new one goes on jumping through it.
+    /// </summary>
+    public static List<HostEntry> NewSessions(IReadOnlyList<(HostEntry Host, string? Existing)> rows)
+    {
+        var jumped = rows.Where(row => row.Existing is null).SelectMany(row => row.Host.JumpHosts).ToHashSet();
+        var sessions = new List<HostEntry>();
+        foreach (var (host, existing) in rows)
+        {
+            if (existing is not null && !jumped.Contains(host.Id)) continue;
+
+            host.Name = existing ?? host.Name;
+            sessions.Add(host);
+        }
+
+        return sessions;
+    }
+
     // Only these fields cross the boundary. Never serialize a HostEntry or an identity.
     private sealed record Session(string Name, string Host, int Port, string User, string[] Folder);
 

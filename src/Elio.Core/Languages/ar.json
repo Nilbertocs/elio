@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "تتطلب القاعدة {0} إما keyword أو regex مع لون. القيمة المنطقية caseSensitive اختيارية.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "يجب أن يتراوح طول نمط القاعدة {0} بين 1 و{1} من المحارف.",
   "Use a theme color name or #RRGGBB for rule {0}.": "استخدم اسم لون من السمة أو #RRGGBB للقاعدة {0}.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "نمط القاعدة {0} غير صالح أو غير مدعوم. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "نمط القاعدة {0} غير صالح أو غير مدعوم. {1}",
+  "Import sessions from WindTerm": "استيراد الجلسات من WindTerm",
+  "Import connections from FinalShell": "استيراد الاتصالات من FinalShell",
+  "Choose the {0} folder": "اختر المجلد {0}",
+  "Import bookmarks from Electerm": "استيراد العلامات المرجعية من Electerm",
+  "Import profiles from Tabby": "استيراد ملفات التعريف من Tabby",
+  "Import sessions from Xshell": "استيراد الجلسات من Xshell",
+  "Import sessions from a folder of Xshell": "استيراد الجلسات من مجلد Xshell",
+  "Import sessions from SecureCRT": "استيراد الجلسات من SecureCRT",
+  "Import sessions from a folder of SecureCRT": "استيراد الجلسات من مجلد SecureCRT",
+  "That folder holds too much to be a list of servers.": "يحتوي هذا المجلد على أكثر مما يمكن أن يكون قائمة خوادم.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "هذا الملف مشفّر بالكامل، لذا لا يمكن قراءة الخوادم الموجودة فيه. في Tabby، أوقف تشفير ملف الإعدادات، ثم استورده مرة أخرى."
 }

@@ -6,6 +6,7 @@ using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Elio.Connections;
 using Elio.Core;
 using Elio.Terminal;
@@ -1529,7 +1530,8 @@ public sealed partial class DialogHost : Panel
     }
 
     /// <summary>A searchable list of commands. Returns the chosen one, or null if dismissed.</summary>
-    public Task<PaletteItem?> ChooseAsync(IReadOnlyList<PaletteItem> items, string placeholder) => Enqueue<PaletteItem?>(null, result =>
+    /// <param name="all">Whether every match is listed, to be scrolled through, rather than only the first few. For a list that is read more than it is searched.</param>
+    public Task<PaletteItem?> ChooseAsync(IReadOnlyList<PaletteItem> items, string placeholder, bool all = false) => Enqueue<PaletteItem?>(null, result =>
     {
         const int MaxVisible = 12;
         const double RowHeight = 32;
@@ -1564,13 +1566,16 @@ public sealed partial class DialogHost : Panel
                 };
                 row.PointerPressed += (_, _) => result.TrySetResult(item);
                 list.Children.Add(row);
+
+                // The keys move the mark past what is on show, and the list goes after it.
+                if (all && i == selected) Avalonia.Threading.Dispatcher.UIThread.Post(row.BringIntoView, DispatcherPriority.Loaded);
             }
         }
 
         void Filter()
         {
             string text = search.Text?.Trim() ?? string.Empty;
-            shown = items.Where(i => text.Length == 0 || HostListView.Mentions(i.Title, text) || (i.Detail is not null && HostListView.Mentions(i.Detail, text))).Take(MaxVisible).ToList();
+            shown = items.Where(i => text.Length == 0 || HostListView.Mentions(i.Title, text) || (i.Detail is not null && HostListView.Mentions(i.Detail, text))).Take(all ? items.Count : MaxVisible).ToList();
             selected = 0;
             Render();
         }
@@ -1595,7 +1600,8 @@ public sealed partial class DialogHost : Panel
         Filter();
         FocusWhenShown(search);
 
-        Border card = Card(new StackPanel { Spacing = 8, Children = { search, list } }, 580);
+        Control rows = all ? new ScrollViewer { Content = list, MaxHeight = MaxVisible * (RowHeight + 1) } : list;
+        Border card = Card(new StackPanel { Spacing = 8, Children = { search, rows } }, 580);
         card.VerticalAlignment = VerticalAlignment.Top;
         card.Margin = new Thickness(0, 84, 0, 0);
         card.Padding = new Thickness(10);

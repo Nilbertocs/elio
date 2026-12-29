@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Import servers** reads the saved sessions of Xshell, SecureCRT, WindTerm, FinalShell, Electerm and Tabby, with their folders and groups, and shows them before adding any. Jump hosts come along from SecureCRT, WindTerm, Electerm and Tabby. Passwords and keys kept inside the files are not read.
+
 ## [0.5.5] - 2026-12-29
 
 ### Added

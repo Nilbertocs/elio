@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "{0} নম্বর নিয়মে keyword বা regex এবং রং প্রয়োজন। বুলিয়ান caseSensitive ঐচ্ছিক।",
   "Rule {0} needs a pattern of 1 to {1} characters.": "{0} নম্বর নিয়মের প্যাটার্নে ১ থেকে {1}টি অক্ষর থাকতে হবে।",
   "Use a theme color name or #RRGGBB for rule {0}.": "{0} নম্বর নিয়মে থিমের রঙের নাম বা #RRGGBB ব্যবহার করুন।",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "{0} নম্বর নিয়মের প্যাটার্ন ভুল বা অসমর্থিত। {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "{0} নম্বর নিয়মের প্যাটার্ন ভুল বা অসমর্থিত। {1}",
+  "Import sessions from WindTerm": "WindTerm থেকে সেশন ইম্পোর্ট করুন",
+  "Import connections from FinalShell": "FinalShell থেকে সংযোগ ইম্পোর্ট করুন",
+  "Choose the {0} folder": "{0} ফোল্ডারটি বেছে নিন",
+  "Import bookmarks from Electerm": "Electerm থেকে বুকমার্ক ইম্পোর্ট করুন",
+  "Import profiles from Tabby": "Tabby থেকে প্রোফাইল ইম্পোর্ট করুন",
+  "Import sessions from Xshell": "Xshell থেকে সেশন ইম্পোর্ট করুন",
+  "Import sessions from a folder of Xshell": "Xshell-এর একটি ফোল্ডার থেকে সেশন ইম্পোর্ট করুন",
+  "Import sessions from SecureCRT": "SecureCRT থেকে সেশন ইম্পোর্ট করুন",
+  "Import sessions from a folder of SecureCRT": "SecureCRT-এর একটি ফোল্ডার থেকে সেশন ইম্পোর্ট করুন",
+  "That folder holds too much to be a list of servers.": "ফোল্ডারটিতে সার্ভারের তালিকা হওয়ার পক্ষে অনেক বেশি কিছু আছে।",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "এই ফাইলটি পুরোটাই এনক্রিপ্ট করা, তাই এর ভেতরের সার্ভারগুলো পড়া যায় না। Tabby-তে সেটিংস ফাইলের এনক্রিপশন বন্ধ করুন, তারপর আবার ইম্পোর্ট করুন।"
 }

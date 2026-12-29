@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "قاعدهٔ {0} به keyword یا regex و یک رنگ نیاز دارد. مقدار منطقی caseSensitive اختیاری است.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "طول الگوی قاعدهٔ {0} باید بین ۱ و {1} نویسه باشد.",
   "Use a theme color name or #RRGGBB for rule {0}.": "برای قاعدهٔ {0} از نام رنگ پوسته یا #RRGGBB استفاده کنید.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "الگوی قاعدهٔ {0} نامعتبر است یا پشتیبانی نمی‌شود. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "الگوی قاعدهٔ {0} نامعتبر است یا پشتیبانی نمی‌شود. {1}",
+  "Import sessions from WindTerm": "وارد کردن نشست‌ها از WindTerm",
+  "Import connections from FinalShell": "وارد کردن اتصال‌ها از FinalShell",
+  "Choose the {0} folder": "پوشهٔ {0} را انتخاب کنید",
+  "Import bookmarks from Electerm": "وارد کردن نشانک‌ها از Electerm",
+  "Import profiles from Tabby": "وارد کردن پروفایل‌ها از Tabby",
+  "Import sessions from Xshell": "وارد کردن نشست‌ها از Xshell",
+  "Import sessions from a folder of Xshell": "وارد کردن نشست‌ها از یک پوشهٔ Xshell",
+  "Import sessions from SecureCRT": "وارد کردن نشست‌ها از SecureCRT",
+  "Import sessions from a folder of SecureCRT": "وارد کردن نشست‌ها از یک پوشهٔ SecureCRT",
+  "That folder holds too much to be a list of servers.": "این پوشه بیشتر از آن محتوا دارد که فهرست سرورها باشد.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "این فایل به‌طور کامل رمزگذاری شده است، بنابراین سرورهای داخل آن را نمی‌توان خواند. در Tabby، رمزگذاری فایل تنظیمات را خاموش کنید و سپس دوباره آن را وارد کنید."
 }

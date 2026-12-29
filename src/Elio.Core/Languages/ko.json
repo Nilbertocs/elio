@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "규칙 {0}에는 keyword 또는 regex와 색상이 필요합니다. 불리언 값 caseSensitive는 선택 사항입니다.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "규칙 {0}의 패턴 길이는 1–{1}자여야 합니다.",
   "Use a theme color name or #RRGGBB for rule {0}.": "규칙 {0}에 테마 색상 이름이나 #RRGGBB 형식을 사용하세요.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "규칙 {0}의 패턴이 잘못되었거나 지원되지 않습니다. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "규칙 {0}의 패턴이 잘못되었거나 지원되지 않습니다. {1}",
+  "Import sessions from WindTerm": "WindTerm에서 세션 가져오기",
+  "Import connections from FinalShell": "FinalShell에서 연결 가져오기",
+  "Choose the {0} folder": "{0} 폴더를 선택하세요",
+  "Import bookmarks from Electerm": "Electerm에서 북마크 가져오기",
+  "Import profiles from Tabby": "Tabby에서 프로필 가져오기",
+  "Import sessions from Xshell": "Xshell에서 세션 가져오기",
+  "Import sessions from a folder of Xshell": "Xshell 폴더에서 세션 가져오기",
+  "Import sessions from SecureCRT": "SecureCRT에서 세션 가져오기",
+  "Import sessions from a folder of SecureCRT": "SecureCRT 폴더에서 세션 가져오기",
+  "That folder holds too much to be a list of servers.": "이 폴더는 서버 목록이라고 하기에는 내용이 너무 많습니다.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "이 파일은 전체가 암호화되어 있어 안에 있는 서버를 읽을 수 없습니다. Tabby에서 설정 파일 암호화를 끈 다음 다시 가져오세요."
 }

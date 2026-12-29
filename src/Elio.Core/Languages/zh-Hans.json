@@ -1700,5 +1700,16 @@
   "Export {0} direct SSH sessions? {1} skipped. Only names, addresses, ports, usernames and supported folders are included. Passwords, keys and other settings stay here.": "导出 {0} 个直连 SSH 会话？已跳过 {1} 个。仅包含名称、地址、端口、用户名及支持的文件夹。密码、密钥和其他设置保留在本地。",
   "PuTTY has no folders. Applying the registry file can change existing sessions with the same names.": "PuTTY 不支持文件夹。导入注册表文件可能会修改现有的同名会话。",
   "Export": "导出",
-  "Use #RRGGBB for scheme color {0}.": "请使用 #RRGGBB 格式指定方案颜色 {0}。"
+  "Use #RRGGBB for scheme color {0}.": "请使用 #RRGGBB 格式指定方案颜色 {0}。",
+  "Import sessions from WindTerm": "从 WindTerm 导入会话",
+  "Import connections from FinalShell": "从 FinalShell 导入连接",
+  "Choose the {0} folder": "请选择 {0} 文件夹",
+  "Import bookmarks from Electerm": "从 Electerm 导入书签",
+  "Import profiles from Tabby": "从 Tabby 导入配置",
+  "Import sessions from Xshell": "从 Xshell 导入会话",
+  "Import sessions from a folder of Xshell": "从 Xshell 的文件夹导入会话",
+  "Import sessions from SecureCRT": "从 SecureCRT 导入会话",
+  "Import sessions from a folder of SecureCRT": "从 SecureCRT 的文件夹导入会话",
+  "That folder holds too much to be a list of servers.": "该文件夹内容太多，不可能是服务器列表。",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "此文件已整体加密，因此无法读取其中的服务器。请在 Tabby 中关闭设置文件加密，然后重新导入。"
 }

@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Regel {0} vereist keyword of regex en een kleur. De booleaanse waarde caseSensitive is optioneel.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Het patroon van regel {0} moet 1 tot {1} tekens lang zijn.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Gebruik voor regel {0} een kleurbenaming uit het thema of #RRGGBB.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "Regel {0} heeft een ongeldig of niet-ondersteund patroon. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "Regel {0} heeft een ongeldig of niet-ondersteund patroon. {1}",
+  "Import sessions from WindTerm": "Sessies uit WindTerm importeren",
+  "Import connections from FinalShell": "Verbindingen uit FinalShell importeren",
+  "Choose the {0} folder": "Kies de map {0}",
+  "Import bookmarks from Electerm": "Bladwijzers uit Electerm importeren",
+  "Import profiles from Tabby": "Profielen uit Tabby importeren",
+  "Import sessions from Xshell": "Sessies uit Xshell importeren",
+  "Import sessions from a folder of Xshell": "Sessies uit een map van Xshell importeren",
+  "Import sessions from SecureCRT": "Sessies uit SecureCRT importeren",
+  "Import sessions from a folder of SecureCRT": "Sessies uit een map van SecureCRT importeren",
+  "That folder holds too much to be a list of servers.": "Die map bevat te veel om een lijst met servers te zijn.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Dit bestand is in zijn geheel versleuteld, dus de servers erin kunnen niet worden gelezen. Zet in Tabby de versleuteling van het instellingenbestand uit en importeer het daarna opnieuw."
 }

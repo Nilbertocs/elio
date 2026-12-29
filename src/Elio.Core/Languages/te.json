@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "నియమం {0} కోసం keyword లేదా regex తో పాటు రంగు అవసరం. బూలియన్ caseSensitive ఐచ్ఛికం.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "నియమం {0} నమూనాలో 1 నుండి {1} అక్షరాలు ఉండాలి.",
   "Use a theme color name or #RRGGBB for rule {0}.": "నియమం {0} కోసం థీమ్ రంగు పేరు లేదా #RRGGBB వాడండి.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "నియమం {0} నమూనా చెల్లదు లేదా దానికి మద్దతు లేదు. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "నియమం {0} నమూనా చెల్లదు లేదా దానికి మద్దతు లేదు. {1}",
+  "Import sessions from WindTerm": "WindTerm నుండి సెషన్‌లను దిగుమతి చేయి",
+  "Import connections from FinalShell": "FinalShell నుండి కనెక్షన్‌లను దిగుమతి చేయి",
+  "Choose the {0} folder": "{0} ఫోల్డర్‌ను ఎంచుకోండి",
+  "Import bookmarks from Electerm": "Electerm నుండి బుక్‌మార్క్‌లను దిగుమతి చేయి",
+  "Import profiles from Tabby": "Tabby నుండి ప్రొఫైల్‌లను దిగుమతి చేయి",
+  "Import sessions from Xshell": "Xshell నుండి సెషన్‌లను దిగుమతి చేయి",
+  "Import sessions from a folder of Xshell": "Xshell ఫోల్డర్ నుండి సెషన్‌లను దిగుమతి చేయి",
+  "Import sessions from SecureCRT": "SecureCRT నుండి సెషన్‌లను దిగుమతి చేయి",
+  "Import sessions from a folder of SecureCRT": "SecureCRT ఫోల్డర్ నుండి సెషన్‌లను దిగుమతి చేయి",
+  "That folder holds too much to be a list of servers.": "సర్వర్ల జాబితాగా ఉండటానికి ఆ ఫోల్డర్‌లో చాలా ఎక్కువ ఉన్నాయి.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "ఈ ఫైల్ మొత్తం ఎన్‌క్రిప్ట్ చేయబడింది, కాబట్టి దానిలోని సర్వర్లను చదవడం సాధ్యం కాదు. Tabbyలో సెట్టింగ్‌ల ఫైల్ ఎన్‌క్రిప్షన్‌ను ఆఫ్ చేసి, ఆపై దాన్ని మళ్లీ దిగుమతి చేయండి."
 }

@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Regel {0} kräver keyword eller regex och en färg. Det booleska värdet caseSensitive är valfritt.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Mönstret för regel {0} måste vara 1–{1} tecken långt.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Använd ett färgnamn från temat eller #RRGGBB för regel {0}.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "Regel {0} har ett ogiltigt mönster eller ett mönster som inte stöds. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "Regel {0} har ett ogiltigt mönster eller ett mönster som inte stöds. {1}",
+  "Import sessions from WindTerm": "Importera sessioner från WindTerm",
+  "Import connections from FinalShell": "Importera anslutningar från FinalShell",
+  "Choose the {0} folder": "Välj mappen {0}",
+  "Import bookmarks from Electerm": "Importera bokmärken från Electerm",
+  "Import profiles from Tabby": "Importera profiler från Tabby",
+  "Import sessions from Xshell": "Importera sessioner från Xshell",
+  "Import sessions from a folder of Xshell": "Importera sessioner från en mapp för Xshell",
+  "Import sessions from SecureCRT": "Importera sessioner från SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Importera sessioner från en mapp för SecureCRT",
+  "That folder holds too much to be a list of servers.": "Mappen innehåller för mycket för att vara en serverlista.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Den här filen är krypterad i sin helhet, så servrarna i den kan inte läsas. Slå av kryptering av inställningsfilen i Tabby och importera sedan filen igen."
 }

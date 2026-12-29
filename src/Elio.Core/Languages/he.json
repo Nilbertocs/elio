@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "כלל {0} דורש keyword או regex וצבע. אפשר להוסיף ערך בוליאני caseSensitive.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "אורך התבנית של כלל {0} חייב להיות בין תו אחד ל־{1} תווים.",
   "Use a theme color name or #RRGGBB for rule {0}.": "עבור כלל {0} יש להשתמש בשם צבע מערכת הנושא או בתבנית #RRGGBB.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "התבנית של כלל {0} אינה תקינה או אינה נתמכת. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "התבנית של כלל {0} אינה תקינה או אינה נתמכת. {1}",
+  "Import sessions from WindTerm": "ייבוא הפעלות מ-WindTerm",
+  "Import connections from FinalShell": "ייבוא חיבורים מ-FinalShell",
+  "Choose the {0} folder": "בחרו את התיקייה {0}",
+  "Import bookmarks from Electerm": "ייבוא סימניות מ-Electerm",
+  "Import profiles from Tabby": "ייבוא פרופילים מ-Tabby",
+  "Import sessions from Xshell": "ייבוא הפעלות מ-Xshell",
+  "Import sessions from a folder of Xshell": "ייבוא הפעלות מתיקייה של Xshell",
+  "Import sessions from SecureCRT": "ייבוא הפעלות מ-SecureCRT",
+  "Import sessions from a folder of SecureCRT": "ייבוא הפעלות מתיקייה של SecureCRT",
+  "That folder holds too much to be a list of servers.": "התיקייה מכילה יותר מדי מכדי להיות רשימת שרתים.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "קובץ זה מוצפן בשלמותו, ולכן לא ניתן לקרוא את השרתים שבו. ב-Tabby, כבו את ההצפנה של קובץ ההגדרות, ולאחר מכן ייבאו אותו שוב."
 }

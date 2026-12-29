@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Aturan {0} memerlukan keyword atau regex dan warna. Nilai boolean caseSensitive bersifat opsional.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Pola aturan {0} harus sepanjang 1 hingga {1} karakter.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Gunakan nama warna tema atau #RRGGBB untuk aturan {0}.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "Pola aturan {0} tidak valid atau tidak didukung. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "Pola aturan {0} tidak valid atau tidak didukung. {1}",
+  "Import sessions from WindTerm": "Impor sesi dari WindTerm",
+  "Import connections from FinalShell": "Impor koneksi dari FinalShell",
+  "Choose the {0} folder": "Pilih folder {0}",
+  "Import bookmarks from Electerm": "Impor bookmark dari Electerm",
+  "Import profiles from Tabby": "Impor profil dari Tabby",
+  "Import sessions from Xshell": "Impor sesi dari Xshell",
+  "Import sessions from a folder of Xshell": "Impor sesi dari folder Xshell",
+  "Import sessions from SecureCRT": "Impor sesi dari SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Impor sesi dari folder SecureCRT",
+  "That folder holds too much to be a list of servers.": "Folder itu berisi terlalu banyak untuk sebuah daftar server.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "File ini dienkripsi secara keseluruhan, sehingga server di dalamnya tidak dapat dibaca. Di Tabby, nonaktifkan enkripsi file pengaturan, lalu impor lagi."
 }

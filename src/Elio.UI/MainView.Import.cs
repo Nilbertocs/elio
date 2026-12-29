@@ -11,7 +11,7 @@ namespace Elio.UI;
 public partial class MainView
 {
     // Names of products, the same in every language. They are what someone types into the palette to find the import.
-    private const string ImportSources = "OpenSSH · PuTTY · WinSCP · FileZilla · mRemoteNG · MobaXterm · MyXterm · RDP · Ansible · CSV · DigitalOcean · AWS · Azure · Google Cloud · Hetzner · Linode · Vultr · Tailscale · Proxmox";
+    private const string ImportSources = "OpenSSH · PuTTY · WinSCP · FileZilla · mRemoteNG · MobaXterm · MyXterm · Xshell · SecureCRT · WindTerm · FinalShell · Electerm · Tabby · RDP · Ansible · CSV · DigitalOcean · AWS · Azure · Google Cloud · Hetzner · Linode · Vultr · Tailscale · Proxmox";
 
     // Where the vault keeps cloud credentials, for those who asked it to. They are this device's own and never synced.
     private const string DigitalOceanVaultName = "import.digitalocean";
@@ -43,7 +43,15 @@ public partial class MainView
         items.Add(new(L.T("Import sites from FileZilla"), "sitemanager.xml", () => _ = ImportTextFileAsync(L.T("Import sites from FileZilla"), (text, _) => HostImport.FromFileZilla(text))));
         items.Add(new(L.T("Import connections from mRemoteNG"), "confCons.xml", () => _ = ImportTextFileAsync(L.T("Import connections from mRemoteNG"), (text, _) => HostImport.FromMRemoteNg(text))));
         items.Add(new(L.T("Import sessions from MobaXterm"), "MobaXterm.ini · .mxtsessions", () => _ = ImportTextFileAsync(L.T("Import sessions from MobaXterm"), (text, _) => HostImport.FromMobaXterm(text), preview: true)));
-        items.Add(new(L.T("Import Remote Desktop files"), ".rdp", () => _ = ImportTextFileAsync(L.T("Import Remote Desktop files"), HostImport.FromRdpFile, many: true)));
+        items.Add(new(L.T("Import sessions from Xshell"), ".xts", () => _ = ImportExportFileAsync(L.T("Import sessions from Xshell"), HostImport.FromXshellExport)));
+        items.Add(new(L.T("Import sessions from a folder of Xshell"), L.T("Choose the {0} folder", "Sessions"), () => _ = ImportFolderAsync(L.T("Import sessions from a folder of Xshell"), HostImport.IsXshellFile, HostImport.FromXshell)));
+        items.Add(new(L.T("Import sessions from SecureCRT"), ".xml", () => _ = ImportTextFileAsync(L.T("Import sessions from SecureCRT"), (text, _) => HostImport.FromSecureCrtXml(text), preview: true)));
+        items.Add(new(L.T("Import sessions from a folder of SecureCRT"), L.T("Choose the {0} folder", "Sessions"), () => _ = ImportFolderAsync(L.T("Import sessions from a folder of SecureCRT"), HostImport.IsSecureCrtFile, HostImport.FromSecureCrt)));
+        items.Add(new(L.T("Import sessions from WindTerm"),"user.sessions", () => _ = ImportTextFileAsync(L.T("Import sessions from WindTerm"), (text, _) => HostImport.FromWindTerm(text), preview: true)));
+        items.Add(new(L.T("Import connections from FinalShell"), L.T("Choose the {0} folder", "finalshell"), () => _ = ImportFolderAsync(L.T("Import connections from FinalShell"), HostImport.IsFinalShellFile, HostImport.FromFinalShell)));
+        items.Add(new(L.T("Import bookmarks from Electerm"), "bookmarks.json", () => _ = ImportTextFileAsync(L.T("Import bookmarks from Electerm"), (text, _) => HostImport.FromElecterm(text), preview: true)));
+        items.Add(new(L.T("Import profiles from Tabby"), "config.yaml", () => _ = ImportTextFileAsync(L.T("Import profiles from Tabby"), (text, _) => HostImport.FromTabby(text), preview: true)));
+        items.Add(new(L.T("Import Remote Desktop files"), ".rdp", ()=> _ = ImportTextFileAsync(L.T("Import Remote Desktop files"), HostImport.FromRdpFile, many: true)));
         items.Add(new(L.T("Import an Ansible inventory"), "INI · YAML", () => _ = ImportTextFileAsync(L.T("Import an Ansible inventory"), HostImport.FromAnsibleInventory)));
         items.Add(new(L.T("Import a CSV or TSV file"), L.T("Columns: name, host, port, user, group, tags"), () => _ = ImportTextFileAsync(L.T("Import a CSV or TSV file"), (text, _) => HostImport.FromCsv(text))));
         items.Add(new(L.T("Import droplets from DigitalOcean"), L.T("With an API token"), () => _ = ImportFromDigitalOceanAsync()));
@@ -60,7 +68,7 @@ public partial class MainView
         items.Add(new(L.T("Import virtual machines and containers from Proxmox VE"), L.T("With an API token"), () => _ = ImportFromProxmoxAsync()));
         items.Add(new(L.T("Import servers from a file"), "Elio", () => _ = ImportServersAsync()));
 
-        if (await Dialogs.ChooseAsync(items, L.T("Where to import servers from")) is PaletteItem chosen) chosen.Run();
+        if (await Dialogs.ChooseAsync(items, L.T("Where to import servers from"), all: true) is PaletteItem chosen) chosen.Run();
     }
 
     private async Task PreviewPuttyAsync()
@@ -87,7 +95,7 @@ public partial class MainView
         }
         var rows = HostImport.PreviewSessions(AppServices.Library, library);
         if (!await Dialogs.PreviewSessionsAsync(title, rows)) return false;
-        library.Hosts = rows.Where(r => r.Existing is null).Select(r => r.Host).ToList();
+        library.Hosts = HostImport.NewSessions(rows);
         return library.Hosts.Count > 0;
     }
 
@@ -139,6 +147,82 @@ public partial class MainView
         if (files.Count > 1 && refused.Count > 0) note += " " + L.T("Not read: {0}.", string.Join(", ", refused));
 
         await Dialogs.ShowMessageAsync(title, note);
+    }
+
+    // A folder of sessions holds one small file for each. Far more than this was picked by mistake, such as a whole drive.
+    private const int MostImportFiles = 20_000;
+    private const int MostFolderEntries = 200_000;
+
+    /// <summary>Asks for a folder, reads servers out of the files in it and below it, and adds the ones that are not here yet.</summary>
+    /// <param name="wanted">Whether a file, by its path inside the folder, is one the import reads. No other is opened.</param>
+    private async Task ImportFolderAsync(string title, Func<string, bool> wanted, Func<IReadOnlyList<ImportFile>, HostLibrary> read)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanPickFolder: true } storage) return;
+
+        IReadOnlyList<IStorageFolder> folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
+        if (folders.Count == 0) return;
+
+        await ImportFoundAsync(title, async () => read(await ReadImportFolderAsync(folders[0], wanted)));
+    }
+
+    /// <summary>Asks for a file that is not text, reads servers out of it, and adds the ones that are not here yet.</summary>
+    private async Task ImportExportFileAsync(string title, Func<byte[], HostLibrary> read)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage) return;
+
+        IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title });
+        if (files.Count > 0) await ImportFoundAsync(title, async () => read(await ReadImportFileAsync(files[0])));
+    }
+
+    // Shows what was found and adds what is accepted, or says why nothing could be read.
+    private async Task ImportFoundAsync(string title, Func<Task<HostLibrary>> find)
+    {
+        HostLibrary found;
+        try
+        {
+            found = await find();
+
+            // Whatever was read may have been written by someone else.
+            LibraryFile.LeaveOutKeysElsewhere(found);
+        }
+        catch (Exception ex) when (ex is ImportFormatException or IOException or UnauthorizedAccessException)
+        {
+            await Dialogs.ShowMessageAsync(title, ErrorText.Of(ex));
+            return;
+        }
+
+        if (await ConfirmSessionsAsync(title, found))
+            await Dialogs.ShowMessageAsync(title, L.T("{0} new servers added.", HostList.Merge(found)));
+    }
+
+    private static async Task<List<ImportFile>> ReadImportFolderAsync(IStorageFolder root, Func<string, bool> wanted)
+    {
+        var files = new List<ImportFile>();
+        var folders = new Queue<(IStorageFolder Folder, string Path)>([(root, string.Empty)]);
+        long size = 0;
+        int entries = 0;
+        while (folders.TryDequeue(out var next))
+        {
+            await foreach (IStorageItem item in next.Folder.GetItemsAsync())
+            {
+                if (++entries > MostFolderEntries) throw new IOException(L.T("That folder holds too much to be a list of servers."));
+
+                string path = next.Path + item.Name;
+                if (item is IStorageFolder folder)
+                {
+                    folders.Enqueue((folder, path + "/"));
+                }
+                else if (item is IStorageFile file && wanted(path))
+                {
+                    byte[] content = await ReadImportFileAsync(file);
+                    size += content.Length;
+                    if (size > LargestImportFile || files.Count >= MostImportFiles) throw new IOException(L.T("That folder holds too much to be a list of servers."));
+                    files.Add(new ImportFile(path, content));
+                }
+            }
+        }
+
+        return files;
     }
 
     /// <summary>What a picked file holds, as long as it is no larger than a list of servers can be.</summary>

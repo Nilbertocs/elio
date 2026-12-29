@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Для правила {0} укажите keyword или regex и цвет. Логическое поле caseSensitive необязательно.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Длина шаблона правила {0} — от 1 до {1} символов.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Для правила {0} укажите имя цвета темы или #RRGGBB.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "В правиле {0} неверный или неподдерживаемый шаблон. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "В правиле {0} неверный или неподдерживаемый шаблон. {1}",
+  "Import sessions from WindTerm": "Импортировать сеансы из WindTerm",
+  "Import connections from FinalShell": "Импортировать подключения из FinalShell",
+  "Choose the {0} folder": "Выберите папку {0}",
+  "Import bookmarks from Electerm": "Импортировать закладки из Electerm",
+  "Import profiles from Tabby": "Импортировать профили из Tabby",
+  "Import sessions from Xshell": "Импортировать сеансы из Xshell",
+  "Import sessions from a folder of Xshell": "Импортировать сеансы из папки Xshell",
+  "Import sessions from SecureCRT": "Импортировать сеансы из SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Импортировать сеансы из папки SecureCRT",
+  "That folder holds too much to be a list of servers.": "В этой папке слишком много всего для списка серверов.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Этот файл зашифрован целиком, поэтому серверы в нём нельзя прочитать. В Tabby отключите шифрование файла настроек, а затем импортируйте его ещё раз."
 }

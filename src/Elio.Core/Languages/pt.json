@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "A regra {0} exige keyword ou regex e uma cor. O booleano caseSensitive é opcional.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "O padrão da regra {0} deve ter de 1 a {1} caracteres.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Use um nome de cor do tema ou #RRGGBB na regra {0}.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "A regra {0} tem um padrão inválido ou incompatível. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "A regra {0} tem um padrão inválido ou incompatível. {1}",
+  "Import sessions from WindTerm": "Importar sessões do WindTerm",
+  "Import connections from FinalShell": "Importar conexões do FinalShell",
+  "Choose the {0} folder": "Escolha a pasta {0}",
+  "Import bookmarks from Electerm": "Importar favoritos do Electerm",
+  "Import profiles from Tabby": "Importar perfis do Tabby",
+  "Import sessions from Xshell": "Importar sessões do Xshell",
+  "Import sessions from a folder of Xshell": "Importar sessões de uma pasta do Xshell",
+  "Import sessions from SecureCRT": "Importar sessões do SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Importar sessões de uma pasta do SecureCRT",
+  "That folder holds too much to be a list of servers.": "Essa pasta contém coisas demais para ser uma lista de servidores.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Este arquivo está criptografado por inteiro, portanto os servidores que ele contém não podem ser lidos. No Tabby, desative a criptografia do arquivo de configurações e depois importe-o novamente."
 }

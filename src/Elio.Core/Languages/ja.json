@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "ルール {0} には keyword または regex と色が必要です。真偽値 caseSensitive は任意です。",
   "Rule {0} needs a pattern of 1 to {1} characters.": "ルール {0} のパターンは 1～{1} 文字にしてください。",
   "Use a theme color name or #RRGGBB for rule {0}.": "ルール {0} にはテーマの色名または #RRGGBB を指定してください。",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "ルール {0} のパターンが無効か未対応です。{1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "ルール {0} のパターンが無効か未対応です。{1}",
+  "Import sessions from WindTerm": "WindTerm からセッションをインポート",
+  "Import connections from FinalShell": "FinalShell から接続をインポート",
+  "Choose the {0} folder": "{0} フォルダーを選んでください",
+  "Import bookmarks from Electerm": "Electerm からブックマークをインポート",
+  "Import profiles from Tabby": "Tabby からプロファイルをインポート",
+  "Import sessions from Xshell": "Xshell からセッションをインポート",
+  "Import sessions from a folder of Xshell": "Xshell のフォルダーからセッションをインポート",
+  "Import sessions from SecureCRT": "SecureCRT からセッションをインポート",
+  "Import sessions from a folder of SecureCRT": "SecureCRT のフォルダーからセッションをインポート",
+  "That folder holds too much to be a list of servers.": "このフォルダーはサーバーの一覧にしては中身が多すぎます。",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "このファイルは全体が暗号化されているため、中のサーバーを読み取れません。Tabby で設定ファイルの暗号化をオフにしてから、もう一度インポートしてください。"
 }

@@ -1700,5 +1700,16 @@
   "Rule {0} needs either keyword or regex, a color and optionally a boolean caseSensitive.": "Ο κανόνας {0} απαιτεί keyword ή regex και χρώμα. Η λογική τιμή caseSensitive είναι προαιρετική.",
   "Rule {0} needs a pattern of 1 to {1} characters.": "Το μοτίβο του κανόνα {0} πρέπει να έχει 1 έως {1} χαρακτήρες.",
   "Use a theme color name or #RRGGBB for rule {0}.": "Για τον κανόνα {0} χρησιμοποιήστε όνομα χρώματος θέματος ή #RRGGBB.",
-  "Rule {0} has an invalid or unsupported pattern. {1}": "Μη έγκυρο ή μη υποστηριζόμενο μοτίβο στον κανόνα {0}. {1}"
+  "Rule {0} has an invalid or unsupported pattern. {1}": "Μη έγκυρο ή μη υποστηριζόμενο μοτίβο στον κανόνα {0}. {1}",
+  "Import sessions from WindTerm": "Εισαγωγή συνεδριών από το WindTerm",
+  "Import connections from FinalShell": "Εισαγωγή συνδέσεων από το FinalShell",
+  "Choose the {0} folder": "Επιλέξτε τον φάκελο {0}",
+  "Import bookmarks from Electerm": "Εισαγωγή σελιδοδεικτών από το Electerm",
+  "Import profiles from Tabby": "Εισαγωγή προφίλ από το Tabby",
+  "Import sessions from Xshell": "Εισαγωγή συνεδριών από το Xshell",
+  "Import sessions from a folder of Xshell": "Εισαγωγή συνεδριών από φάκελο του Xshell",
+  "Import sessions from SecureCRT": "Εισαγωγή συνεδριών από το SecureCRT",
+  "Import sessions from a folder of SecureCRT": "Εισαγωγή συνεδριών από φάκελο του SecureCRT",
+  "That folder holds too much to be a list of servers.": "Αυτός ο φάκελος περιέχει πάρα πολλά για να είναι λίστα διακομιστών.",
+  "This file is encrypted as a whole, so the servers in it cannot be read. In Tabby, turn off encrypting the settings file, and then import it again.": "Αυτό το αρχείο είναι κρυπτογραφημένο στο σύνολό του, οπότε οι διακομιστές που περιέχει δεν μπορούν να διαβαστούν. Στο Tabby, απενεργοποιήστε την κρυπτογράφηση του αρχείου ρυθμίσεων και μετά εισαγάγετέ το ξανά."
 }
