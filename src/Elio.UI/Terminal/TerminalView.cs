@@ -1094,12 +1094,15 @@ public sealed class TerminalView : Control
         // The right button has its own rules, because a program that holds the mouse, Shift and a selection all change
         // what it does. The other buttons only care about the program and Shift.
         bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        bool tracking = _session.MouseTracking;
+        string? selected = button == MouseButton.Right && _appearance.RightClick == RightClickAction.CopyOrPaste && (!tracking || shift)
+            ? _session.SelectedText() : null;
         RightClickOutcome? right = button == MouseButton.Right
-            ? RightClickRules.Decide(_appearance.RightClick, _session.MouseTracking, shift, _session.SelectedText() is { Length: > 0 })
+            ? RightClickRules.Decide(_appearance.RightClick, tracking, shift, selected is { Length: > 0 })
             : null;
 
         // Shift keeps selection available inside programs that take over the mouse.
-        if (right is { } outcome ? outcome == RightClickOutcome.ReportToProgram : _session.MouseTracking && !shift)
+        if (right is { } outcome ? outcome == RightClickOutcome.ReportToProgram : tracking && !shift)
         {
             _mouseButton = button;
             _mouseCaptured = true;
@@ -1119,9 +1122,9 @@ public sealed class TerminalView : Control
             return;
         }
 
-        if (right == RightClickOutcome.CopyAndClear)
+        if (right == RightClickOutcome.CopyAndClear && selected is not null)
         {
-            _ = CopyAndClearAsync();
+            _ = CopyAndClearAsync(_session, selected);
             e.Handled = true;
             return;
         }
@@ -1317,17 +1320,20 @@ public sealed class TerminalView : Control
     public async Task<bool> CopyAsync()
     {
         if (_session?.SelectedText() is not { Length: > 0 } text) return false;
-        if (TopLevel.GetTopLevel(this)?.Clipboard is IClipboard clipboard) await clipboard.SetTextAsync(text);
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not IClipboard clipboard) return false;
+        await clipboard.SetTextAsync(text);
         return true;
     }
 
     // The selection goes only once it is on the clipboard, so that a clipboard that cannot be written to does not cost
     // the user the selection. It is cleared the way a left click clears it, which is what tells them it was copied.
-    private async Task CopyAndClearAsync()
+    private async Task CopyAndClearAsync(TerminalSession session, string text)
     {
-        if (!await CopyAsync()) return;
-
-        _session?.ClearSelection();
+        if (TopLevel.GetTopLevel(this)?.Clipboard is not IClipboard clipboard) return;
+        try { await clipboard.SetTextAsync(text); }
+        catch (Exception) { return; }
+        if (_session != session || session.SelectedText() != text) return;
+        session.ClearSelection();
         InvalidateVisual();
     }
 
