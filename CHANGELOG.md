@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Import servers** reads the saved sessions of Xshell, SecureCRT, WindTerm, FinalShell, Electerm and Tabby, with their folders and groups, and shows them before adding any. Jump hosts come along from SecureCRT, WindTerm, Electerm and Tabby. Passwords and keys kept inside the files are not read.
+- **Show the password** eye in the server editor and the keychain. The server editor has a new **Password (saved for this server)** field, and the eye in it — and on the password and passphrase of a keychain identity — shows the saved secret so you can read it back. An empty field keeps the saved password as it is.
 
 ## [0.5.5] - 2026-12-29
 
