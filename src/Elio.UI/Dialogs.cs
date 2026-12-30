@@ -250,7 +250,7 @@ public sealed partial class DialogHost : Panel
 
     private static TextBlock Paragraph(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, Foreground = ElioColors.Text, LineHeight = 19 };
 
-    private static TextBox Input(string? value = null, bool secret = false, string? tag = null)
+    private static TextBox Input(string? value = null, bool secret = false, string? tag = null, Func<string?>? reveal = null)
     {
         var box = new TextBox { Text = value, Tag = tag };
         if (secret)
@@ -260,9 +260,34 @@ public sealed partial class DialogHost : Panel
             // The dots are only what this window shows. A phone's keyboard shows the word above its keys, and learns it.
             TextInputOptions.SetContentType(box, TextInputContentType.Password);
             TextInputOptions.SetIsSensitive(box, true);
+            AddReveal(box, reveal);
         }
 
         return box;
+    }
+
+    /// <summary>
+    /// Puts a small eye inside a secret box that shows what it holds and hides it again. A box that starts empty
+    /// because its secret is kept out of sight is filled from <paramref name="saved"/> the first time the eye is
+    /// used, so a password already saved can be read back without being typed in again.
+    /// </summary>
+    private static void AddReveal(TextBox box, Func<string?>? saved = null)
+    {
+        bool shown = false;
+        Button eye = ElioStyle.IconButton(ElioStyle.Icon(ElioStyle.IconEye, ElioColors.TextFaint, 14), L.T("Show the password"), 26);
+        eye.Margin = new Thickness(0, 0, 2, 0);
+        eye.Click += (_, _) =>
+        {
+            shown = !shown;
+            if (shown && string.IsNullOrEmpty(box.Text) && saved?.Invoke() is { Length: > 0 } kept) box.Text = kept;
+
+            // Clearing the mask character is what shows the text; RevealPassword alone did not on every theme.
+            box.PasswordChar = shown ? '\0' : '•';
+            box.RevealPassword = shown;
+            ToolTip.SetTip(eye, shown ? L.T("Hide the password") : L.T("Show the password"));
+            box.Focus();
+        };
+        box.InnerRightContent = eye;
     }
 
     private static TextBox MultiLine(string? value, string tag) => new()
@@ -521,6 +546,13 @@ public sealed partial class DialogHost : Panel
         TextBox port = Input(existing is { Port: > 0 } ? existing.Port.ToString() : null, tag: "port");
         TextBox user = Input(existing?.User, tag: "user");
         TextBox key = Input(existing?.KeyPath, tag: "key");
+
+        // The server's own saved password. It is kept out of sight like the keychain's, and read back only by the eye.
+        var vault = AppServices.Vault;
+        bool vaultReady = vault.IsAvailable && !vault.IsLocked;
+        string? savedPassword = existing is not null && vaultReady ? vault.Get(ServerSecrets.PasswordId(existing)) : null;
+        TextBox password = Input(secret: true, tag: "password", reveal: () => savedPassword);
+        if (!string.IsNullOrEmpty(savedPassword)) password.PlaceholderText = L.T("Saved. Leave empty to keep it.");
 
         // The keychain's identities, led by "none", which is also where an identity the group supplies is shown.
         HostLibrary library = AppServices.Library;
@@ -860,12 +892,17 @@ public sealed partial class DialogHost : Panel
             }
 
             proxy.Store(entry.Id, through);
+
+            // The server's own password goes in beside the rest. An empty box keeps whatever is there already, the
+            // same as the keychain does, so revealing a saved one and saving again leaves it as it was.
+            if (network && vaultReady && !string.IsNullOrEmpty(password.Text)) vault.Set(ServerSecrets.PasswordId(entry), password.Text);
+
             result.TrySetResult(entry);
         }
 
         save.Click += (_, _) => Submit();
         cancel.Click += (_, _) => result.TrySetResult(null);
-        foreach (TextBox box in new[] { name, address, port, user, key, tags, jumps, remote, baud }) SubmitOnEnter(box, Submit);
+        foreach (TextBox box in new[] { name, address, port, user, key, password, tags, jumps, remote, baud }) SubmitOnEnter(box, Submit);
         oneTimeKey.OnEnter(Submit);
         ftpFields.SubmitWith(Submit);
         FocusWhenShown(name);
@@ -879,6 +916,7 @@ public sealed partial class DialogHost : Panel
         Control identityField = Field(L.T("Identity"), identity);
         Control userField = Field(L.T("User name"), user);
         Control keyField = Field(L.T("Private key file (optional)"), key);
+        Control passwordField = Field(L.T("Password (saved for this server)"), password);
         Control groupField = Field(L.T("Group"), group);
         Control tagsField = Field(L.T("Tags (separated by commas)"), tags);
         Control notesField = Field(L.T("Notes (for you to read; nothing in them is sent to the server)"), notes);
@@ -975,6 +1013,7 @@ public sealed partial class DialogHost : Panel
             Grid.SetColumnSpan(addressField, network ? 1 : 3);
             portField.IsVisible = network;
             identityField.IsVisible = ssh;
+            passwordField.IsVisible = vaultReady && network;
             oneTimeKey.View.IsVisible = ssh;
             serial.IsVisible = chosen == HostKind.Serial;
             desktopPart.IsVisible = rdp;
@@ -1025,6 +1064,7 @@ public sealed partial class DialogHost : Panel
                         identityField,
                         userField,
                         keyField,
+                        passwordField,
                         oneTimeKey.View,
                         serial,
                         local,
